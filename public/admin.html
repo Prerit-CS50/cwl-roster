@@ -74,7 +74,10 @@
   .go { flex: 1; min-width: 0; height: 40px; padding: 0 8px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: none; text-align: left; }
   .go .nm { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .at { flex: none; width: 20px; height: 20px; object-fit: contain; }
-  .add-i { position: absolute; right: 12px; width: 24px; height: 24px; display: none; place-items: center; border-radius: 8px; background: var(--c); color: var(--bg); pointer-events: none; }
+  .add-i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--c); color: #fff; } /* the selected clan's colour */
+  .add-i .i { stroke-width: 2.5; }
+  [data-clan-on="avengers2"] .add-i { color: #000; }
+  [data-theme="light"] [data-clan-on="avengers2"] .add-i { color: #fff; }
   .act { flex: none; width: 32px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--mute); }
   .act:hover { color: var(--text); }
   .act .crown { width: 18px; height: 18px; color: inherit; }
@@ -149,7 +152,9 @@
     #clans { min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .panel ul { flex: 1; overflow-y: auto; scrollbar-width: thin; }
     .c-top { cursor: pointer; }
-    .pool .p:hover .add-i { display: grid; }
+    .pool .go { position: relative; }
+    .add-i { position: absolute; right: 8px; display: none; }
+    .pool .p:hover .add-i, .pool .go:focus-visible .add-i { display: grid; }
     .pool .p:hover .ic:last-of-type { visibility: hidden; }
     #clans .act { position: absolute; right: 0; width: 28px; opacity: 0; background: var(--raised); border-radius: 0; }
     #clans .act.gen { right: 28px; }
@@ -303,6 +308,7 @@ function render() {
   document.querySelectorAll("#editor ul").forEach((u) => (scroll[u.id] = u.scrollTop));
   const sel = clanOf(current);
   $("editor").style.setProperty("--c", sel.color);
+  $("editor").dataset.clanOn = current;
 
   $("bar").innerHTML = CLANS.map((c) => `<button type="button" data-clan="${c.id}" class="${c.id === current ? "glow" : ""}" style="--c:${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.id === current}">${crest(c.id)}${num(c.id)}</button>`).join("");
   const tab = $("app").dataset.tab;
@@ -337,8 +343,8 @@ function drawPool() {
     (ats.length > 1 ? "<i></i>" + ats.map((id) => { const n = id === "none" ? "Not in our clans" : `In ${clanOf(id).name} now`; return `<button class="chip ${id === fAt ? "on" : ""}" type="button" data-at="${id}" aria-pressed="${id === fAt}" aria-label="${n}" title="${n}">${id === "none" ? "Other" : crest(id, "")}</button>`; }).join("") : "");
   $("poolList").innerHTML = shown().map((p) => {
     const n = esc(shownName(p));
-    return `<li class="p ${p.id === fresh ? "new" : ""}" data-pid="${esc(p.id)}" draggable="true"><button class="go" type="button" data-act="in" aria-label="Add ${n}">${thIcon(p.th)}<span class="nm">${n}</span>${p.at ? `<img class="at" src="/assets/clans/${p.at}.png" alt="" title="In ${esc(clanOf(p.at).name)} now" width="160" height="160">` : ""}${leagueIcon(p.league)}</button>
-      ${p.at ? "" : `<button class="act" type="button" data-act="remove" aria-label="Remove ${n}" title="Remove">${icon("x")}</button>`}<span class="add-i"${p.at ? "" : ' style="right:44px"'}>${icon("plus")}</span></li>`;
+    return `<li class="p ${p.id === fresh ? "new" : ""}" data-pid="${esc(p.id)}" draggable="true"><button class="go" type="button" data-act="in" aria-label="Add ${n}">${thIcon(p.th)}<span class="nm">${n}</span>${p.at ? `<img class="at" src="/assets/clans/${p.at}.png" alt="" title="In ${esc(clanOf(p.at).name)} now" width="160" height="160">` : ""}${leagueIcon(p.league)}<span class="add-i">${icon("plus")}</span></button>
+      ${p.at ? "" : `<button class="act" type="button" data-act="remove" aria-label="Remove ${n}" title="Remove">${icon("x")}</button>`}</li>`;
   }).join("") || `<li class="none">${state.bucket.length ? "No match" : "Empty"}</li>`;
 }
 
