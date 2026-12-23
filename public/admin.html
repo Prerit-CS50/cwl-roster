@@ -140,11 +140,12 @@
   @media (min-width: 1100px) {
     .wrap.admin { max-width: none; padding: 12px 24px 24px; }
     .admin.in { height: 100dvh; display: flex; flex-direction: column; }
-    .admin.in #editor { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(320px, 33vw, 620px) minmax(0, 1fr); gap: 16px; }
+    .admin.in #editor { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 33vw, 620px); gap: 16px; }
     .top { flex-wrap: nowrap; margin-bottom: 12px; }
     .top h1 { flex: none; margin-right: 16px; }
     .save { display: flex; align-items: center; gap: 16px; margin-left: 12px; }
     .bar, .seg { display: none; }
+    .pool { order: 2; }
     #clans { min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .panel ul { flex: 1; overflow-y: auto; scrollbar-width: thin; }
     .c-top { cursor: pointer; }
@@ -163,7 +164,7 @@
 </style>
 </head>
 <body>
-<main class="wrap admin" id="app" data-tab="pool">
+<main class="wrap admin" id="app" data-tab="clan">
   <header class="top">
     <h1 class="display">Roster admin</h1>
     <div class="tools" id="tools" hidden>
@@ -305,7 +306,7 @@ function render() {
 
   $("bar").innerHTML = CLANS.map((c) => `<button type="button" data-clan="${c.id}" class="${c.id === current ? "glow" : ""}" style="--c:${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.id === current}">${crest(c.id)}${num(c.id)}</button>`).join("");
   const tab = $("app").dataset.tab;
-  $("seg").innerHTML = `<button type="button" data-tab="pool" class="${tab === "pool" ? "on" : ""}">Bucket · ${state.bucket.length}</button><button type="button" data-tab="clan" class="${tab === "clan" ? "on" : ""}">${esc(sel.name)} · ${players(current).length}/${ROSTER_SIZE}</button>`;
+  $("seg").innerHTML = `<button type="button" data-tab="clan" class="${tab === "clan" ? "on" : ""}">${esc(sel.name)} · ${players(current).length}/${ROSTER_SIZE}</button><button type="button" data-tab="pool" class="${tab === "pool" ? "on" : ""}">Bucket · ${state.bucket.length}</button>`;
 
   $("poolTitle").innerHTML = `<h2 class="display">Bucket</h2><span class="num display"><small>${state.bucket.length}</small></span><span class="spacer"></span><span class="target" style="--c:${sel.color}">Add to ${crest(current, "")}</span>`;
   drawPool();
@@ -378,7 +379,7 @@ $("editor").addEventListener("click", (e) => {
     return render();
   }
   const clan = e.target.closest("[data-clan]")?.dataset.clan || e.target.closest("#clans .panel")?.dataset.col;
-  if (clan && clan !== current) { current = clan; render(); }
+  if (clan && (clan !== current || $("app").dataset.tab !== "clan")) { current = clan; $("app").dataset.tab = "clan"; render(); } // phones show the clan you tapped
 });
 $("q").addEventListener("input", () => { q = norm($("q").value); $("searchBox").classList.toggle("has-text", !!q); drawPool(); });
 $("q").addEventListener("keydown", (e) => { // Enter adds the player when only one is left
