@@ -13,6 +13,8 @@
 //   GET  /api/player   anyone — one rostered player's profile (?tag=)
 //   GET  /api/live     anyone — the current CWL war of each clan (empty outside CWL)
 
+import { heroPercent } from "../../lib/heroes.js";
+
 const CLAN_IDS = ["avengers", "mini", "avengers2", "camp"];
 const DEFAULT_CWL = { avengers: "Master II", mini: "Master II", avengers2: "Master III", camp: "Gold II" };
 const DEFAULT_TAG = { avengers: "#2PC2292CP", mini: "#2J8VVVV9Y", avengers2: "#29VJ9JGYC", camp: "#2CC9LUJU9" };
@@ -30,6 +32,7 @@ const cleanLeague = (v) => { const n = OLD_LEAGUES[v] ?? Number(v || 0); return 
 const tierOf = (m) => { const n = (Number((m?.leagueTier || m?.league)?.id) || 0) - 105000000; return n >= 1 && n <= 36 ? n : 0; };
 // Set by admins for each player's profile (the armies are listed in public/common.js)
 const cleanRating = (v) => { const n = Math.round(Number(v) * 2) / 2; return n >= 0.5 && n <= 5 ? n : 0; };
+const cleanPercent = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 100 ? n : 0; };
 const cleanKey = (v) => (/^[a-z0-9_]{1,24}$/.test(String(v || "")) ? String(v) : "");
 const MAX_IN_CLAN = 50;
 const MAX_IN_BUCKET = 400;
@@ -95,7 +98,7 @@ function cleanPlayers(list, max, where, seenIds, inClan) {
     const tag = cleanTag(p?.tag);
     const at = CLAN_IDS.includes(p?.at) ? p.at : ""; // the in-game clan they were in at the last Sync
     players.push({ id: pid, name, th, league, joined: inClan && p.joined === true, ...(tag ? { tag } : {}), ...(at ? { at } : {}) });
-    const extra = { rating: cleanRating(p?.rating), army: cleanKey(p?.army), scene: cleanKey(p?.scene) };
+    const extra = { rating: cleanRating(p?.rating), army: cleanKey(p?.army), scene: cleanKey(p?.scene), maxed: cleanPercent(p?.maxed) };
     for (const [k, v] of Object.entries(extra)) if (v) players[players.length - 1][k] = v;
   }
   return [players, null];
@@ -182,30 +185,12 @@ async function warStats(tag) {
   const last = cwl.length ? month(cwl[cwl.length - 1].at) : "";
   return {
     attacks: hits.length, triples: hits.filter((a) => a.stars === 3).length,
-    defense: defenseRating(wars),
     cwl: last ? { month: last, wars: cwl.filter((w) => month(w.at) === last).map((w) => { const a = w.attacks?.[0]; return a ? { s: a.stars, p: Math.round(a.destructionPercentage) } : null; }) } : null,
   };
 }
 
-// Defense Rating, 1 to 5 in half stars: how well the base holds in war.
-// Each attack on the base scores 0 if it got three stars, 1 if it got one star or none, and 0.6 to 1 for two stars
-// (more the less it destroyed). Failed attacks from a lower Town Hall are ignored, since those are expected to fail.
-// The average is pulled towards the clans' usual 0.375 until there are plenty of defences, so one lucky hold doesn't mean 5 stars.
-const USUAL = 0.375, PULL = 6, TOP = 0.6, MIN_DEFENCES = 5;
-function defenseRating(wars) {
-  let n = 0, sum = 0;
-  for (const w of wars) for (const d of w.defenses || []) {
-    if (d.stars < 3 && d.attacker?.townhallLevel < w.member_data?.townhallLevel) continue;
-    n++;
-    sum += d.stars === 3 ? 0 : d.stars === 2 ? Math.min(1, 0.6 + (100 - d.destructionPercentage) / 125) : 1;
-  }
-  if (n < MIN_DEFENCES) return 0;
-  const score = (sum + USUAL * PULL) / (n + PULL);
-  return Math.min(5, Math.max(1, Math.round((1 + (4 * score) / TOP) * 2) / 2));
-}
-
 const profiles = new Map(); // tag -> { at, data }, kept for 5 minutes
-async function profile(env, tag) {
+async function profile(env, { tag, th }) {
   const hit = profiles.get(tag);
   if (hit && Date.now() - hit.at < 300_000) return hit.data;
   const [me, war] = await Promise.all([env.COC_API_TOKEN ? coc(env, `/players/${encodeURIComponent(tag)}`, 300) : { ok: false }, warStats(tag)]);
@@ -213,6 +198,7 @@ async function profile(env, tag) {
   const data = {
     xp: p?.expLevel || 0, warStars: p ? p.warStars || 0 : null,
     heroes: (p?.heroes || []).filter((h) => h.village === "home").map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })),
+    heroPct: p ? heroPercent((p.heroes || []).filter((h) => h.village === "home"), p.townHallLevel || th) : 0,
     war,
   };
   if (p && war) { if (profiles.size > 300) profiles.clear(); profiles.set(tag, { at: Date.now(), data }); }
@@ -297,8 +283,9 @@ export async function onRequest({ request, env, params }) {
   if (path === "player" && method === "GET") {
     const tag = cleanTag(new URL(request.url).searchParams.get("tag"));
     const roster = tag && (await readRoster(env));
-    if (!roster || !CLAN_IDS.some((id) => roster.clans[id].players.some((p) => p.tag === tag))) return fail(404, "Not on a roster.");
-    return json(await profile(env, tag));
+    const player = roster && CLAN_IDS.flatMap((id) => roster.clans[id].players).find((p) => p.tag === tag);
+    if (!player) return fail(404, "Not on a roster.");
+    return json(await profile(env, player));
   }
 
   if (path === "live" && method === "GET") return json(await live(env));

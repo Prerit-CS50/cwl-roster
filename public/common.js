@@ -29,6 +29,16 @@ const ARMIES = [["fireball_minions", "Fireball Minions"], ["bowlers", "Bowlers"]
   ["pekka_titans", "P.E.K.K.A Titans"], ["root_riders", "Root Riders"], ["yeti_smash", "Yeti Smash"], ["others", "Others"]];
 const armyName = (id) => ARMIES.find((a) => a[0] === id)?.[1] || "";
 
+// Defense rating, from Town Hall and how maxed the base is (percent):
+//   TH19: 70% or more = 5 stars, 50% = 4.5, 30% = 4 …
+//   TH18: 100% = 4.5. TH17: 100% = 4. Half a star less for each lower Town Hall, and for every 20% below that.
+const TOP_TH = 19;
+function defenseRating(th, pct) {
+  const down = Math.max(0, TOP_TH - th), full = down ? 100 : 70;
+  const steps = down + Math.ceil(Math.max(0, full - pct) / 20); // half stars lost
+  return pct ? Math.max(0.5, 5 - steps / 2) : 0;
+}
+
 // Sceneries: everyone has Classic until an admin picks another
 const CLASSIC = "60000000";
 const sceneUrl = (id, small) => `/assets/scenes/${small ? "t/" : ""}${id || CLASSIC}.webp`;

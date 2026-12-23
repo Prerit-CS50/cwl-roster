@@ -376,6 +376,7 @@ function drawProfile() {
   const L = leagueOf(p.league);
   const heroes = (d?.heroes || []).filter((h) => h.name in HEROES).sort((a, b) => Object.keys(HEROES).indexOf(a.name) - Object.keys(HEROES).indexOf(b.name));
   const cwl = w?.cwl;
+  const pct = p.maxed || d?.heroPct || 0, def = defenseRating(p.th, pct); // the admin's % if set, otherwise heroes
   const old = $("profile").querySelector(".pro"), top = old?.scrollTop || 0;
   $("profile").innerHTML = `<div class="pro-bg"><div class="pro ${old ? "still" : ""}" role="dialog" aria-modal="true" aria-label="${esc(shownName(p))}" style="--c:${c.color}">
     <img class="pro-scene" src="${sceneUrl(p.scene)}" alt="" onerror="this.onerror=null;this.src='${sceneUrl()}'">
@@ -384,7 +385,7 @@ function drawProfile() {
       <div class="pro-id">${thIcon(p.th, "pro-th")}<div><h2 class="display">${esc(shownName(p))}</h2><p><img src="/assets/clans/${c.id}.png" alt="" width="160" height="160">${esc(c.name)}${isGeneral(k, p) ? `<span title="War General">${CROWN}</span>` : ""}</p></div></div>
       <div class="pro-rate">
         <div><span>${icon("swords")}Attack rating</span>${p.rating ? `<b class="display">${p.rating}</b>${starsHtml(p.rating)}` : '<span class="nil">Not rated</span>'}</div>
-        <div><span>${icon("shield")}Defense rating</span>${d ? (w?.defense ? `<b class="display">${w.defense}</b>${starsHtml(w.defense)}` : '<span class="nil">Not enough wars</span>') : wait}</div>
+        <div><span>${icon("shield")}Defense rating</span>${pct ? `<b class="display">${def}</b>${starsHtml(def)}<small>${p.maxed ? "Base" : "Heroes"} ${pct}% maxed</small>` : d ? none : wait}</div>
       </div>
       <div class="pro-grid">
         ${tile("target", "War win", get(w?.attacks ? `${Math.round((w.triples / w.attacks) * 100)}%<small>${w.triples} of ${w.attacks}</small>` : ""))}

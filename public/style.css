@@ -204,6 +204,7 @@ body.locked { overflow: hidden; }
 .pro-rate { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .pro-rate > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; align-content: start; min-height: 80px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) var(--tint), var(--card)); }
 .pro-rate > div > span:first-child { width: 100%; display: flex; align-items: center; gap: 8px; color: var(--ctext); white-space: nowrap; }
+.pro-rate small { width: 100%; font-size: 12px; line-height: 16px; color: var(--text2); }
 .pro-rate b { font-size: 24px; line-height: 32px; }
 .pro-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
 .pro-grid > div { grid-column: span 2; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: 4px 8px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }

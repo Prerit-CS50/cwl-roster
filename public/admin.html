@@ -504,14 +504,15 @@ const closeSheet = () => { $("sheetHost").innerHTML = ""; };
 $("sheetHost").addEventListener("click", (e) => { if (e.target.closest("[data-close]") || e.target.classList.contains("sheet-bg")) closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
-// a player's profile: attack rating, army and scenery (everything else comes from the game)
+// a player's profile: attack rating, army, base maxed % (empty = worked out from heroes) and scenery (everything else comes from the game)
 let editing = null;
 function edit(pid) {
   editing = pid;
   const { p } = find(pid);
   sheet(esc(shownName(p)), `<div class="ed">
     <div><span class="lb">Attack rating</span><div class="ed-rate" id="edRate"></div></div>
-    <div><label class="lb" for="edArmy">Army</label><select class="field" id="edArmy"><option value="">Not set</option>${ARMIES.map(([id, n]) => `<option value="${id}" ${p.army === id ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div><label class="lb" for="edArmy">Army</label><select class="field" id="edArmy"><option value="">Not set</option>${ARMIES.map(([id, n]) => `<option value="${id}" ${p.army === id ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div><label class="lb" for="edMaxed">Base maxed %</label><input class="field" id="edMaxed" type="number" inputmode="numeric" min="1" max="100" value="${p.maxed || ""}"></div></div>
     <div class="ed-sc"><span class="lb">Scenery</span><input class="field" id="edQ" type="search" placeholder="Search" aria-label="Search sceneries"></div>
     <div class="sc" id="edScenes">${SCENES.map(([id, n]) => `<button type="button" data-scene="${id}" aria-pressed="${(p.scene || CLASSIC) === id}"><img src="${sceneUrl(id, true)}" alt="" loading="lazy" width="320" height="160">${esc(n)}</button>`).join("")}</div>`);
   $("sheetHost").querySelector(".sheet").classList.add("wide");
@@ -535,7 +536,9 @@ $("sheetHost").addEventListener("click", (e) => {
     $("edScenes").querySelectorAll("[data-scene]").forEach((b) => b.setAttribute("aria-pressed", b === s));
   }
 });
-$("sheetHost").addEventListener("change", (e) => { if (e.target.id === "edArmy") set("army", e.target.value); });
+$("sheetHost").addEventListener("change", (e) => { if (e.target.id === "edArmy") set("army", e.target.value);
+  if (e.target.id === "edMaxed") { const n = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0))); e.target.value = n || ""; set("maxed", n); }
+});
 $("sheetHost").addEventListener("input", (e) => {
   if (e.target.id !== "edQ") return;
   const t = norm(e.target.value);
