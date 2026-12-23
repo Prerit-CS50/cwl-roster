@@ -221,11 +221,11 @@ body.locked { overflow: hidden; }
 .pro-cwl div img { width: 12px; height: 12px; }
 .pro-cwl small { width: 100%; text-align: center; font-size: 12px; line-height: 16px; color: var(--text2); }
 .pro-cwl .miss { color: var(--bad); }
-.pro-heroes { margin-top: 20px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.pro-heroes { margin-top: 8px; padding: 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .pro-heroes div { text-align: center; }
-.pro-heroes img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
-.pro-heroes b { font-size: 16px; line-height: 24px; }
-.pro-heroes i { display: block; height: 4px; border-radius: 8px; overflow: hidden; background: var(--raised); }
+.pro-heroes img { display: block; width: 32px; height: 32px; margin: 0 auto; object-fit: contain; border-radius: 8px; }
+.pro-heroes b { font-size: 14px; line-height: 20px; }
+.pro-heroes i { display: block; width: 32px; margin: 0 auto; height: 4px; border-radius: 8px; overflow: hidden; background: var(--raised); }
 .pro-heroes u { display: block; height: 100%; background: var(--warn); }
 .pro .you-act { margin-top: 24px; }
 @media (min-width: 640px) {
