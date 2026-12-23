@@ -40,6 +40,8 @@ Shows members which of the 4 clans they're in for CWL. Players search their name
 
 ## Notes
 
+- Player profiles: in the admin page, click a player in a clan to set their attack rating, army and scenery. War stats and Defense Rating come from ClashKing's war history (last 90 days, no friendly wars); the formula is in `functions/api/[[path]].js`.
+- The army list is `ARMIES` in `public/common.js`.
 - Saves are live straight away. Nothing needs redeploying.
 - After 10 wrong passwords, a device is locked out for 15 minutes.
 - If two admins edit at once, the second save is blocked with a "reload" message instead of overwriting the first person's changes.

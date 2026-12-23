@@ -96,6 +96,20 @@
   .sheet-t { display: flex; align-items: center; justify-content: space-between; }
   .sheet h3 { margin: 0; font-size: 20px; line-height: 24px; }
   .sheet textarea { width: 100%; height: 200px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; line-height: 24px; resize: vertical; }
+  .sheet.wide { max-width: 720px; }
+  .sheet .icon-btn { margin: -4px -8px -4px 0; }
+  .lb { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text2) !important; }
+  .ed { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+  .ed-rate { display: flex; align-items: center; gap: 12px; height: 48px; }
+  .ed-rate b { font-size: 24px; min-width: 32px; }
+  .pickstars { position: relative; display: inline-flex; }
+  .pickstars .rate span, .pickstars .rate img { width: 36px; height: 36px; }
+  .pickstars button { position: absolute; top: -6px; width: 10%; height: 48px; padding: 0; border: 0; background: none; }
+  .ed-sc { display: flex; align-items: center; gap: 16px; } .ed-sc .lb { margin: 0; } .ed-sc .field { flex: 1; height: 40px; }
+  .sc { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 12px 8px; padding: 4px; }
+  .sc button { padding: 0; border: 0; background: none; text-align: left; font-size: 12px; line-height: 16px; }
+  .sc img { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; margin-bottom: 4px; border-radius: 8px; background: var(--raised); }
+  .sc button[aria-pressed="true"] { font-weight: 600; } .sc button[aria-pressed="true"] img { outline: 2px solid var(--text); outline-offset: 2px; }
   .sheet textarea.short { height: 96px; }
 
   /* ---------- phone: clan buttons on top, one list at a time ---------- */
@@ -138,7 +152,6 @@
     #clans .act { position: absolute; right: 0; width: 28px; opacity: 0; background: var(--raised); border-radius: 0; }
     #clans .act.gen { right: 28px; }
     #clans .p:hover .act, #clans .p:focus-within .act { opacity: 1; }
-    #clans .go { cursor: default; }
     .sheet-bg { align-items: center; } .sheet { border-radius: 20px; }
   }
   @media (min-width: 1100px) and (max-width: 1560px) {
@@ -195,6 +208,7 @@
 <div id="sheetHost"></div>
 
 <script src="/common.js"></script>
+<script src="/scenes.js"></script>
 <script>
 // How it works: one clan is selected (glowing). Clicking a player in the bucket adds them to it.
 // Names, Town Halls, leagues, CWL leagues and "who has joined" all come from the game through Sync.
@@ -301,7 +315,7 @@ function render() {
       <button class="c-top" type="button" data-clan="${c.id}" aria-pressed="${on}">${crest(c.id)}<span class="t"><span class="n display">${esc(c.name)}</span>${cwlBadge(k.cwl)}</span>${num(c.id)}</button>
       <ul id="ul-${c.id}">${k.players.map((p) => {
         const gen = isGeneral(k, p), n = esc(shownName(p));
-        return `<li class="p ${p.id === fresh ? "new" : ""}" data-pid="${esc(p.id)}" draggable="true"><span class="go">${statusDot(p)}${thIcon(p.th)}<span class="nm">${n}</span>${gen ? CROWN : ""}${leagueIcon(p.league)}</span>
+        return `<li class="p ${p.id === fresh ? "new" : ""}" data-pid="${esc(p.id)}" draggable="true"><button class="go" type="button" data-act="edit" aria-label="Edit ${n}">${statusDot(p)}${thIcon(p.th)}<span class="nm">${n}</span>${gen ? CROWN : ""}${leagueIcon(p.league)}</button>
           <button class="act gen ${gen ? "on" : ""}" type="button" data-act="general" aria-pressed="${gen}" aria-label="War General: ${n}" title="War General">${CROWN}</button>
           <button class="act" type="button" data-act="out" aria-label="Back to bucket: ${n}" title="Back to bucket">${icon("x")}</button></li>`;
       }).join("") || `<li class="none">Empty</li>`}</ul>
@@ -355,6 +369,7 @@ $("editor").addEventListener("click", (e) => {
   const act = e.target.closest("[data-act]")?.dataset.act, pid = e.target.closest(".p")?.dataset.pid;
   if (act) {
     const f = find(pid);
+    if (act === "edit") return edit(pid);
     if (act === "in") move(pid, current);
     if (act === "out") move(pid, "bucket");
     if (act === "remove") { state.bucket.splice(state.bucket.indexOf(f.p), 1); note = null; }
@@ -488,6 +503,44 @@ function sheet(title, html) {
 const closeSheet = () => { $("sheetHost").innerHTML = ""; };
 $("sheetHost").addEventListener("click", (e) => { if (e.target.closest("[data-close]") || e.target.classList.contains("sheet-bg")) closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+// a player's profile: attack rating, army and scenery (everything else comes from the game)
+let editing = null;
+function edit(pid) {
+  editing = pid;
+  const { p } = find(pid);
+  sheet(esc(shownName(p)), `<div class="ed">
+    <div><span class="lb">Attack rating</span><div class="ed-rate" id="edRate"></div></div>
+    <div><label class="lb" for="edArmy">Army</label><select class="field" id="edArmy"><option value="">Not set</option>${ARMIES.map(([id, n]) => `<option value="${id}" ${p.army === id ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div class="ed-sc"><span class="lb">Scenery</span><input class="field" id="edQ" type="search" placeholder="Search" aria-label="Search sceneries"></div>
+    <div class="sc" id="edScenes">${SCENES.map(([id, n]) => `<button type="button" data-scene="${id}" aria-pressed="${(p.scene || CLASSIC) === id}"><img src="${sceneUrl(id, true)}" alt="" loading="lazy" width="320" height="160">${esc(n)}</button>`).join("")}</div>`);
+  $("sheetHost").querySelector(".sheet").classList.add("wide");
+  drawRate();
+}
+function drawRate() {
+  const n = find(editing).p.rating || 0;
+  $("edRate").innerHTML = `<span class="pickstars">${starsHtml(n)}${[...Array(10)].map((_, i) => `<button type="button" data-rate="${(i + 1) / 2}" aria-label="${(i + 1) / 2} stars" aria-pressed="${n === (i + 1) / 2}" style="left:${i * 10}%"></button>`).join("")}</span><b class="display">${n || ""}</b>${n ? `<button class="icon-btn" type="button" data-rate="0" aria-label="Clear rating">${icon("x")}</button>` : ""}`;
+}
+function set(key, value) {
+  const { p } = find(editing);
+  if (value) p[key] = value; else delete p[key];
+  note = null;
+  render();
+}
+$("sheetHost").addEventListener("click", (e) => {
+  const r = e.target.closest("[data-rate]"), s = e.target.closest("[data-scene]");
+  if (r) { set("rating", Number(r.dataset.rate)); drawRate(); }
+  if (s) {
+    set("scene", s.dataset.scene === CLASSIC ? "" : s.dataset.scene);
+    $("edScenes").querySelectorAll("[data-scene]").forEach((b) => b.setAttribute("aria-pressed", b === s));
+  }
+});
+$("sheetHost").addEventListener("change", (e) => { if (e.target.id === "edArmy") set("army", e.target.value); });
+$("sheetHost").addEventListener("input", (e) => {
+  if (e.target.id !== "edQ") return;
+  const t = norm(e.target.value);
+  $("edScenes").querySelectorAll("[data-scene]").forEach((b) => (b.hidden = !norm(b.textContent).includes(t)));
+});
 
 // add players who aren't in our clans, by tag
 $("addBtn").addEventListener("click", () => {

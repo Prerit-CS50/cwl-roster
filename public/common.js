@@ -24,6 +24,20 @@ function sortPlayers(list) {
     (b.th - a.th) || ((b.league || 0) - (a.league || 0)) || a.name.localeCompare(b.name));
 }
 
+// The armies an admin can give a player. Keep the ids: they're what is saved.
+const ARMIES = [["fireball_minions", "Fireball Minions"], ["bowlers", "Bowlers"], ["throwers", "Throwers"], ["lavaloon", "Lavaloon"], ["hydra", "Hydra"],
+  ["pekka_titans", "P.E.K.K.A Titans"], ["root_riders", "Root Riders"], ["yeti_smash", "Yeti Smash"], ["others", "Others"]];
+const armyName = (id) => ARMIES.find((a) => a[0] === id)?.[1] || "";
+
+// Sceneries: everyone has Classic until an admin picks another
+const CLASSIC = "60000000";
+const sceneUrl = (id, small) => `/assets/scenes/${small ? "t/" : ""}${id || CLASSIC}.webp`;
+
+// 0 to 5 stars in halves
+function starsHtml(n) {
+  return `<span class="rate" role="img" aria-label="${n} out of 5">${[1, 2, 3, 4, 5].map((i) => `<span><img src="/assets/ui/star_empty.webp" alt=""><i style="width:${Math.max(0, Math.min(1, n - i + 1)) * 100}%"><img src="/assets/ui/star.webp" alt=""></i></span>`).join("")}</span>`;
+}
+
 // Some game names are made only of invisible characters: show the player tag instead
 const shownName = (p) => (String(p.name || "").replace(/[\s\u115F\u1160\u3164\uFFA0\p{C}\p{M}]/gu, "") ? p.name : p.tag || "?");
 
@@ -35,6 +49,13 @@ const CROWN = '<svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-h
 // One set of line icons
 const ICONS = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/>',
+  xp: '<path d="m17 11-5-5-5 5M17 18l-5-5-5 5"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0z"/>',
+  army: '<path d="M3.5 21 14 3M20.5 21 10 3M15.5 21 12 15l-3.5 6M2 21h20"/>',
   plus: '<path d="M5 12h14M12 5v14"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
   open: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',

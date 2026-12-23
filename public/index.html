@@ -65,6 +65,8 @@
   </section>
 </main>
 
+<div id="profile"></div>
+
 <div class="tip-bg" id="tip" hidden><div class="tip" role="dialog" aria-modal="true" aria-label="Install app">
   <div><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>Share</div>
   <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>Add to Home Screen</div>
@@ -118,7 +120,7 @@ function renderMine() {
     if (!at) return `<div class="me none"><span class="me-go"><span class="me-txt"><b>${esc(m.name)}</b><span>Not picked yet</span></span></span><button class="me-x" data-x="${i}" aria-label="Remove ${esc(m.name)}">${icon("x")}</button></div>`;
     const { p, c } = at, tag = data.clans[c.id].tag;
     return `<div class="me" style="--c:${c.color}">
-      <button class="me-go" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
+      <button class="me-go" data-open="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
         <span class="me-txt"><b>${esc(shownName(p))}</b><span class="me-clan display">${esc(c.name)}</span></span>${warChip(c.id, p)}</button>
       ${tag && !p.joined ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">Join</a>` : p.joined ? statusDot(p) : ""}
       <button class="me-x" data-x="${i}" aria-label="Remove ${esc(p.name)}">${icon("x")}</button>
@@ -185,7 +187,7 @@ function openBtn(id) {
 function listHtml(c, flashId) {
   const list = sortPlayers(people(c.id));
   return list.length
-    ? list.map((p) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" data-pid="${esc(p.id)}">${playerRow(p, c)}</li>`).join("")
+    ? list.map((p) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" data-pid="${esc(p.id)}" data-open="${c.id}" tabindex="0" role="button">${playerRow(p, c)}</li>`).join("")
     : `<li class="empty">Roster coming soon</li>`;
 }
 
@@ -271,13 +273,13 @@ function renderSearch() {
       <button class="you-top" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
         <span class="you-txt"><span class="you-k">You're in</span><span class="you-n display">${esc(c.name)}</span>${cwlBadge(data.clans[c.id]?.cwl)}${generalLine(data.clans[c.id])}</span>
         ${icon("right")}</button>
-      <div class="row">${playerRow(p, c)}</div>
+      <button class="row" data-open="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c)}</button>
       <div class="you-act">${pinBtn(p)}${openBtn(c.id)}</div>
     </div>`;
   }
   if (rest.length) {
     if (top) html += `<div class="sub-h">Other matches</div>`;
-    html += `<div class="list">${rest.map(({ p, c }) => `<div class="row" style="--c:${c.color}"><button class="row-go" data-clan="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c, true)}</button>${pinBtn(p, true)}</div>`).join("")}</div>`;
+    html += `<div class="list">${rest.map(({ p, c }) => `<div class="row" style="--c:${c.color}"><button class="row-go" data-open="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c, true)}</button>${pinBtn(p, true)}</div>`).join("")}</div>`;
   }
   $("results").innerHTML = html;
 }
@@ -357,6 +359,79 @@ async function loadLive() {
 // keep war scores fresh while the page is open, and the roster when coming back to it
 setInterval(() => { if (!document.hidden && Object.values(live).some((w) => w.state !== "warEnded")) loadLive(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt > 60000) load(); });
+
+// ---------- player profile ----------
+const HEROES = { "Barbarian King": 0, "Archer Queen": 1, "Minion Prince": 6, "Grand Warden": 2, "Royal Champion": 4, "Dragon Duke": 7 };
+const seen = {}; // tag -> profile already loaded
+let openId = null;
+const locatePid = (pid) => { for (const c of CLANS) { const p = people(c.id).find((x) => x.id === pid); if (p) return { p, c }; } return null; };
+const tile = (ic, label, value) => `<div>${icon(ic)}<span>${label}</span><b>${value}</b></div>`;
+
+function drawProfile() {
+  const hit = openId && locatePid(openId);
+  if (!hit) { $("profile").innerHTML = ""; return; }
+  const { p, c } = hit, k = data.clans[c.id], d = p.tag ? seen[p.tag] : {}, w = d?.war;
+  const wait = '<span class="wait"></span>', none = '<span class="nil">No data</span>';
+  const get = (v) => (d ? (v ?? "") === "" ? none : v : wait);
+  const L = leagueOf(p.league);
+  const heroes = (d?.heroes || []).filter((h) => h.name in HEROES).sort((a, b) => Object.keys(HEROES).indexOf(a.name) - Object.keys(HEROES).indexOf(b.name));
+  const cwl = w?.cwl;
+  const old = $("profile").querySelector(".pro"), top = old?.scrollTop || 0;
+  $("profile").innerHTML = `<div class="pro-bg"><div class="pro ${old ? "still" : ""}" role="dialog" aria-modal="true" aria-label="${esc(shownName(p))}" style="--c:${c.color}">
+    <img class="pro-scene" src="${sceneUrl(p.scene)}" alt="" onerror="this.onerror=null;this.src='${sceneUrl()}'">
+    <button class="pro-x" data-x aria-label="Close">${icon("x")}</button>
+    <div class="pro-body">
+      <div class="pro-id">${thIcon(p.th, "pro-th")}<div><h2 class="display">${esc(shownName(p))}</h2><p><img src="/assets/clans/${c.id}.png" alt="" width="160" height="160">${esc(c.name)}${isGeneral(k, p) ? `<span title="War General">${CROWN}</span>` : ""}</p></div></div>
+      <div class="pro-rate">
+        <div><span>${icon("swords")}Attack rating</span>${p.rating ? `<b class="display">${p.rating}</b>${starsHtml(p.rating)}` : '<span class="nil">Not rated</span>'}</div>
+        <div><span>${icon("shield")}Defense rating</span>${d ? (w?.defense ? `<b class="display">${w.defense}</b>${starsHtml(w.defense)}` : '<span class="nil">Not enough wars</span>') : wait}</div>
+      </div>
+      <div class="pro-grid">
+        ${tile("target", "War win", get(w?.attacks ? `${Math.round((w.triples / w.attacks) * 100)}%<small>${w.triples} of ${w.attacks}</small>` : ""))}
+        ${tile("star", "War stars", get(d?.warStars?.toLocaleString("en")))}
+        ${tile("xp", "Experience", get(d?.xp || ""))}
+        ${tile("trophy", "League", L ? `<img src="/assets/tiers/${L.id}.webp" alt="" width="96" height="96">${L.name}` : none)}
+        ${tile("army", "Army", armyName(p.army) || '<span class="nil">Not set</span>')}
+      </div>
+      ${cwl ? `<h3>CWL ${new Date(cwl.month + "-15").toLocaleString("en", { month: "long" })}</h3><div class="pro-cwl">${cwl.wars.map((a) => a ? `<div>${[1, 2, 3].map((n) => ui(n <= a.s ? "star" : "star_empty")).join("")}<small>${a.p}%</small></div>` : `<div class="miss"><small>Missed</small></div>`).join("")}</div>` : ""}
+      ${heroes.length ? `<h3>Heroes</h3><div class="pro-heroes">${heroes.map((h) => `<div title="${esc(h.name)} ${h.level}/${h.max}"><img src="/assets/heroes/2800000${HEROES[h.name]}.webp" alt="${esc(h.name)}"><b class="display">${h.level}</b><i><u style="width:${(h.level / h.max) * 100}%"></u></i></div>`).join("")}</div>` : ""}
+      <div class="you-act">${pinBtn(p)}${p.tag ? `<a class="open-btn" href="https://link.clashofclans.com/en?action=OpenPlayerProfile&tag=${encodeURIComponent(p.tag.slice(1))}" target="_blank" rel="noopener">${icon("open")}Open in game</a>` : ""}</div>
+    </div></div></div>`;
+  if (old) $("profile").querySelector(".pro").scrollTop = top;
+}
+let opener = null;
+async function openProfile(pid) {
+  const hit = locatePid(pid);
+  if (!hit) return;
+  opener = document.activeElement;
+  openId = pid;
+  history.pushState({ profile: pid }, "");
+  document.body.classList.add("locked");
+  drawProfile();
+  $("profile").querySelector(".pro-x").focus({ preventScroll: true });
+  const tag = hit.p.tag;
+  if (!tag || seen[tag]) return;
+  let got = {};
+  try { const r = await fetch("/api/player?tag=" + encodeURIComponent(tag)); if (r.ok) got = await r.json(); } catch {}
+  if (got.war || got.xp) seen[tag] = got;
+  if (openId !== pid) return;
+  if (!seen[tag]) { seen[tag] = got; drawProfile(); delete seen[tag]; } else drawProfile();
+}
+function hideProfile() { openId = null; document.body.classList.remove("locked"); drawProfile(); opener?.focus?.({ preventScroll: true }); }
+const closeProfile = () => { if (openId) history.back(); }; // so the phone's back button closes it too
+addEventListener("popstate", () => { if (openId) hideProfile(); });
+document.addEventListener("click", (e) => {
+  const row = e.target.closest("[data-open]");
+  if (row) openProfile(row.dataset.pid);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeProfile();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("li[data-open]")) { e.preventDefault(); openProfile(e.target.dataset.pid); }
+});
+$("profile").addEventListener("click", (e) => {
+  if (e.target.closest("[data-x]") || e.target.classList.contains("pro-bg")) return closeProfile();
+  if (e.target.closest("[data-pin]")) { toggleMine(locatePid(openId).p); renderAll(); if ($("q").value.trim()) renderSearch(); drawProfile(); }
+});
 
 // ---------- install ----------
 let installEvent = null;

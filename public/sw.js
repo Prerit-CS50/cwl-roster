@@ -2,7 +2,7 @@
 // Pages and code are always fetched fresh when online; pictures are kept on the phone.
 // The roster (/api) and the admin page are never stored here.
 // If you replace a picture but keep its name, raise the number below.
-const CACHE = "cwl-roster-v1";
+const CACHE = "cwl-roster-v2";
 const SHELL = ["/", "/style.css", "/common.js", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
