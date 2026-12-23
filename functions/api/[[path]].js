@@ -189,6 +189,24 @@ async function warStats(tag) {
   };
 }
 
+// Ranked battles against this player's base, from this week's and last week's lobby and the recent battle log.
+// Returns [stars, percent, attacker's Town Hall or 0] for each, newest first.
+async function rankedDefenses(env, p) {
+  const tag = encodeURIComponent(p.tag);
+  const group = (g, season) => (g && Number(season) ? coc(env, `/leaguegroup/${encodeURIComponent(g)}/${season}?playerTag=${tag}`, 600) : { ok: false });
+  const [now, before, log] = await Promise.all([
+    group(p.currentLeagueGroupTag, p.currentLeagueSeasonId), group(p.previousLeagueGroupTag, p.previousLeagueSeasonId), coc(env, `/players/${tag}/battlelog`, 600)]);
+  const all = [];
+  const add = (at, who, d, th) => {
+    if (!at || all.some((x) => x.who === who && Math.abs(x.at - at) < 900_000)) return; // the same battle can be in both places
+    all.push({ at, who, d: [Number(d.stars) || 0, Math.round(Number(d.destructionPercentage) || 0), Number(th) || 0] });
+  };
+  for (const e of (log.ok && (Array.isArray(log.data) ? log.data : log.data.items)) || [])
+    if (!e.attack && /ranked|legend/i.test(e.battleType || "")) add(cocTime(e.battleTimestamp), e.opponentPlayerTag, e, e.opponentTownHallLevel);
+  for (const g of [now, before]) for (const e of (g.ok && g.data.defenseLogs) || []) add(Date.parse(e.creationTime || "") || cocTime(e.creationTime), e.opponentPlayerTag, e);
+  return all.sort((a, b) => b.at - a.at).map((x) => x.d);
+}
+
 const profiles = new Map(); // tag -> { at, data }, kept for 5 minutes
 const again = async (ask, ok) => { // one more try if the first gets no answer
   const first = await ask();
@@ -205,10 +223,10 @@ async function profile(env, { tag, th }) {
   ]);
   const p = me.ok ? me.data : null;
   const heroes = (p?.heroes || []).filter((h) => h.village === "home");
-  const game = p && { xp: p.expLevel || 0, warStars: p.warStars || 0, heroes: heroes.map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })), heroPct: heroPercent(heroes, p.townHallLevel || th) };
+  const game = p && { xp: p.expLevel || 0, warStars: p.warStars || 0, heroes: heroes.map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })), heroPct: heroPercent(heroes, p.townHallLevel || th), ranked: await rankedDefenses(env, p).catch(() => []) };
 
   // The last good copy is kept, and fills in whenever the game or the war history doesn't answer
-  const key = "profile:" + tag;
+  const key = "profile2:" + tag;
   const saved = await env.ROSTER.get(key, "json").catch(() => null);
   const data = { ...(game || saved?.data || {}), war: war || saved?.data?.war || null };
   data.complete = !!(data.heroes && data.war);
