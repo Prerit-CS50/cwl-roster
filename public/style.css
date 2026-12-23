@@ -165,12 +165,10 @@ button.clan:active { transform: scale(.98); }
 .you-top { width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; display: flex; align-items: center; gap: 16px; }
 .you .crest { width: 80px; height: 80px; }
 .you-txt { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
-.you-k { color: var(--text2); }
 .you-n { font-size: 24px; line-height: 28px; color: var(--ctext); }
 .you > .row { margin: 12px 0; padding: 0; height: 64px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .you-act { display: flex; gap: 8px; }
 .you-act > * { flex: 1; }
-.sub-h { margin: 0 0 8px; font-weight: 500; color: var(--text2); }
 
 /* ---------- install steps (iPhone) ---------- */
 .tip-bg { position: fixed; inset: 0; z-index: 20; display: grid; align-items: end; padding: 16px; background: rgba(0, 0, 0, .6); }
@@ -200,28 +198,24 @@ body.locked { overflow: hidden; }
 .pro-id h2 { margin: 0; font-size: 24px; line-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 8px var(--bg), 0 0 8px var(--bg); }
 .pro-id p { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ctext); }
 .pro-id p img { width: 24px; height: 24px; object-fit: contain; }
-.pro h3 { margin: 24px 0 8px; font-size: 14px; font-weight: 500; color: var(--text2); }
 .pro-rate { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.pro-rate > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; align-content: start; min-height: 80px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--c) var(--tint), var(--card)); }
-.pro-rate > div > span:first-child { width: 100%; display: flex; align-items: center; gap: 8px; color: var(--ctext); white-space: nowrap; }
-.pro-rate small { width: 100%; font-size: 12px; line-height: 16px; color: var(--text2); }
-.pro-rate b { font-size: 24px; line-height: 32px; }
-.pro-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
-.pro-grid > div { grid-column: span 2; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: 4px 8px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
-.pro-grid > div:nth-child(n + 4) { grid-column: span 3; }
-.pro-grid .i { width: 16px; height: 16px; color: var(--text2); }
-.pro-grid span { font-size: 12px; line-height: 16px; color: var(--text2); white-space: nowrap; }
-.pro-grid b { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 32px; font-size: 16px; font-variant-numeric: tabular-nums; }
-.pro-grid b img { width: 32px; height: 32px; object-fit: contain; }
-.pro-grid small { width: 100%; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text2); }
+.pro-rate > div { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 12px; background: color-mix(in srgb, var(--c) var(--tint), var(--card)); }
+.pro-rate > div > img { width: 28px; height: 28px; object-fit: contain; }
+.pro-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pro-grid > div { flex: 1 1 30%; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.pro-grid > div:nth-child(n + 4) { flex-basis: 40%; }
+.pro-grid img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; flex: none; }
+.pro-grid em { font-size: 20px; font-style: normal; color: #4aa8ff; }
+.pro-grid b { min-width: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
 .nil { font-size: 14px; font-weight: 400; color: var(--mute) !important; }
 .wait { display: block; width: 56px; height: 16px; border-radius: 8px; background: var(--raised); }
-.pro-cwl { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.pro-cwl div { padding: 8px 0; text-align: center; white-space: nowrap; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
-.pro-cwl img { width: 13px; height: 13px; }
-.pro-cwl small { display: block; font-size: 12px; line-height: 16px; color: var(--text2); }
-.pro-cwl .miss { display: grid; place-items: center; } .pro-cwl .miss small { color: var(--bad); font-size: 11px; }
-.pro-heroes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.pro-cwl { display: grid; grid-template-columns: 32px repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.pro-cwl span { display: grid; justify-items: center; align-content: center; font-size: 12px; line-height: 16px; color: var(--text2); }
+.pro-cwl span img { width: 28px; height: 28px; object-fit: contain; }
+.pro-cwl div { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.pro-cwl div img { width: 12px; height: 12px; }
+.pro-cwl .miss { color: var(--bad); }
+.pro-heroes { margin-top: 20px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .pro-heroes div { text-align: center; }
 .pro-heroes img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
 .pro-heroes b { font-size: 16px; line-height: 24px; }
@@ -267,3 +261,5 @@ body.locked { overflow: hidden; }
 @media (max-width: 440px) { .clans .cwl, .clans .count { font-size: 12px; } .clans .cwl img { width: 20px; height: 20px; } }
 @media (max-width: 350px) { .war-vs .crest { width: 40px; height: 40px; } .stars { font-size: 24px; } .stars img { width: 20px; height: 20px; } .row { gap: 8px; } .clans .cwl img { display: none; } .war-sub span + span { margin-left: 8px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 350px) { .pro-cwl { gap: 2px; } .pro-cwl div img { width: 10px; height: 10px; } .pro-grid > div { gap: 4px; padding: 0 4px; } .pro-grid img { width: 24px; height: 24px; } .pro-grid b { font-size: 14px; } }
