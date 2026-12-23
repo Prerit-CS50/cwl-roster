@@ -386,7 +386,7 @@ function drawProfile() {
       <div class="pro-id">${thIcon(p.th, "pro-th")}<div><h2 class="display">${esc(shownName(p))}</h2><p><img src="/assets/clans/${c.id}.png" alt="" width="160" height="160">${esc(c.name)}${isGeneral(k, p) ? `<span title="War General">${CROWN}</span>` : ""}</p></div>${L ? leagueIcon(p.league, "pro-lg") : ""}</div>
       <div class="pro-rate">
         <div><span>${ui("sword")}Attack Rating</span>${starsHtml(p.rating || 0)}</div>
-        <div title="Defense rating${pct ? `: ${p.maxed ? "base" : "heroes"} ${pct}% maxed` : ""}"><span>${ui("shield")}Defense Rating</span>${d || pct ? starsHtml(def) : wait}</div>
+        <div title="Defense rating${pct ? `: ${p.maxed ? "base" : "heroes"} ${pct}% maxed` : ""}"><span>${ui("shield")}Defense Rating</span>${pct ? starsHtml(def) : d ? none : wait}</div>
       </div>
       <div class="pro-grid">
         ${tile(ui("war"), `3-star attacks in war${w?.attacks ? `: ${w.triples} of ${w.attacks}` : ""}`, get(w?.attacks ? Math.round((w.triples / w.attacks) * 100) + "%" : ""))}
@@ -412,11 +412,17 @@ async function openProfile(pid) {
   $("profile").querySelector(".pro-x").focus({ preventScroll: true });
   const tag = hit.p.tag;
   if (!tag || seen[tag]) return;
+  // keep asking for a while if part of it is missing; only a complete profile is remembered
   let got = {};
-  try { const r = await fetch("/api/player?tag=" + encodeURIComponent(tag)); if (r.ok) got = await r.json(); } catch {}
-  if (got.war || got.xp) seen[tag] = got;
+  for (let i = 0; i < 4 && openId === pid && !got.complete; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 1500));
+    try { const r = await fetch("/api/player?tag=" + encodeURIComponent(tag), { cache: "no-store" }); if (r.ok) got = await r.json(); } catch {}
+  }
+  if (got.complete) seen[tag] = got;
   if (openId !== pid) return;
-  if (!seen[tag]) { seen[tag] = got; drawProfile(); delete seen[tag]; } else drawProfile();
+  seen[tag] = got;
+  drawProfile();
+  if (!got.complete) delete seen[tag];
 }
 function hideProfile() { openId = null; document.body.classList.remove("locked"); drawProfile(); opener?.focus?.({ preventScroll: true }); }
 const closeProfile = () => { if (openId) history.back(); }; // so the phone's back button closes it too

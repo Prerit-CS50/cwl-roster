@@ -190,18 +190,33 @@ async function warStats(tag) {
 }
 
 const profiles = new Map(); // tag -> { at, data }, kept for 5 minutes
+const again = async (ask, ok) => { // one more try if the first gets no answer
+  const first = await ask();
+  if (ok(first)) return first;
+  await new Promise((r) => setTimeout(r, 400));
+  return ask();
+};
 async function profile(env, { tag, th }) {
   const hit = profiles.get(tag);
   if (hit && Date.now() - hit.at < 300_000) return hit.data;
-  const [me, war] = await Promise.all([env.COC_API_TOKEN ? coc(env, `/players/${encodeURIComponent(tag)}`, 300) : { ok: false }, warStats(tag)]);
+  const [me, war] = await Promise.all([
+    env.COC_API_TOKEN ? again(() => coc(env, `/players/${encodeURIComponent(tag)}`, 300), (r) => r.ok || r.status === 404) : { ok: false },
+    again(() => warStats(tag), Boolean),
+  ]);
   const p = me.ok ? me.data : null;
-  const data = {
-    xp: p?.expLevel || 0, warStars: p ? p.warStars || 0 : null,
-    heroes: (p?.heroes || []).filter((h) => h.village === "home").map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })),
-    heroPct: p ? heroPercent((p.heroes || []).filter((h) => h.village === "home"), p.townHallLevel || th) : 0,
-    war,
-  };
-  if (p && war) { if (profiles.size > 300) profiles.clear(); profiles.set(tag, { at: Date.now(), data }); }
+  const heroes = (p?.heroes || []).filter((h) => h.village === "home");
+  const game = p && { xp: p.expLevel || 0, warStars: p.warStars || 0, heroes: heroes.map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })), heroPct: heroPercent(heroes, p.townHallLevel || th) };
+
+  // The last good copy is kept, and fills in whenever the game or the war history doesn't answer
+  const key = "profile:" + tag;
+  const saved = await env.ROSTER.get(key, "json").catch(() => null);
+  const data = { ...(game || saved?.data || {}), war: war || saved?.data?.war || null };
+  data.complete = !!(data.heroes && data.war);
+  if (game && war) {
+    if (profiles.size > 300) profiles.clear();
+    profiles.set(tag, { at: Date.now(), data });
+    if (!saved || Date.now() - saved.at > 12 * 3600_000) await env.ROSTER.put(key, JSON.stringify({ at: Date.now(), data })).catch(() => {});
+  }
   return data;
 }
 
