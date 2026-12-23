@@ -8,27 +8,13 @@ const CLANS = [
   { id: "camp",      name: "Camp Avengers" },  // red
 ].map((c) => ({ ...c, color: `var(--c-${c.id})` }));
 
-// Player leagues, lowest to highest. Icons live in /assets/leagues/<id>.png
-const LEAGUES = [
-  { id: "skeleton",   name: "Skeleton" },
-  { id: "barbarian",  name: "Barbarian" },
-  { id: "archer",     name: "Archer" },
-  { id: "wizard",     name: "Wizard" },
-  { id: "valkyrie",   name: "Valkyrie" },
-  { id: "witch",      name: "Witch" },
-  { id: "golem",      name: "Golem" },
-  { id: "pekka",      name: "P.E.K.K.A" },
-  { id: "titan",      name: "Titan" },
-  { id: "dragon",     name: "Dragon" },
-  { id: "electro",    name: "Electro" },
-  { id: "legend-III", name: "Legend III", tier: "III" },
-  { id: "legend-II",  name: "Legend II",  tier: "II" },
-  { id: "legend-I",   name: "Legend I",   tier: "I" },
-];
+// Player leagues by tier number: 1 = Skeleton 1 … 33 = Electro 33, 34-36 = Legend III-I. Icons: /assets/tiers/<n>.webp
+const LEAGUES = [...["Skeleton", "Barbarian", "Archer", "Wizard", "Valkyrie", "Witch", "Golem", "P.E.K.K.A", "Titan", "Dragon", "Electro"]
+  .flatMap((n, g) => [1, 2, 3].map((k) => `${n} ${g * 3 + k}`)), "Legend III", "Legend II", "Legend I"].map((name, i) => ({ id: i + 1, name }));
 
 // Town Hall levels. Icons live in /assets/th/th<n>.png
 const TOWNHALLS = [19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6];
-const TH_FALLBACK = 18; // shown when a Town Hall has no icon yet (e.g. th19.png not uploaded)
+const TH_FALLBACK = 19; // shown when a Town Hall has no icon yet
 
 // Clan War League leagues, highest to lowest
 const CWL_LEAGUES = ["Champion I", "Champion II", "Champion III", "Master I", "Master II", "Master III",
@@ -37,12 +23,11 @@ const CWL_LEAGUES = ["Champion I", "Champion II", "Champion III", "Master I", "M
 
 const ROSTER_SIZE = 17;
 
-const leagueRank = (id) => LEAGUES.findIndex((l) => l.id === id);
-const leagueOf = (id) => LEAGUES.find((l) => l.id === id) || null;
+const leagueOf = (id) => LEAGUES[Number(id) - 1] || null;
 
 function sortPlayers(list) {
   return [...list].sort((a, b) =>
-    (b.th - a.th) || (leagueRank(b.league) - leagueRank(a.league)) || a.name.localeCompare(b.name));
+    (b.th - a.th) || ((b.league || 0) - (a.league || 0)) || a.name.localeCompare(b.name));
 }
 
 // A clan's players in display order: custom order if the admin set one, otherwise auto-sorted
@@ -90,9 +75,14 @@ function cwlBadge(name) {
 function leagueIcon(id, cls = "ic") {
   const l = leagueOf(id);
   if (!l) return `<span class="${cls} lg-none" title="No league"></span>`;
-  const tier = l.tier ? `<b class="tier">${l.tier}</b>` : "";
-  return `<span class="lg-wrap"><img class="${cls}" src="/assets/leagues/${l.id}.png" alt="${esc(l.name)}" title="${esc(l.name)}" width="96" height="96">${tier}</span>`;
+  return `<img class="${cls} lg" src="/assets/tiers/${l.id}.webp" alt="${esc(l.name)}" title="${esc(l.name)}" width="96" height="96">`;
 }
+
+// Opens the clan's page inside the game
+const clanLink = (tag) => `https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(String(tag || "").replace(/^#/, ""))}`;
+
+// Lets the site install to the home screen
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 
 // ---------- light / dark theme ----------
 // The first visit follows the device setting; after that the visitor's choice is remembered.

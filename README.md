@@ -14,8 +14,9 @@ Shows members which of the 4 clans they're in for CWL. Players search their name
 | `public/admin.html` | The editor (password protected) |
 | `public/common.js` | Clan names, colours, leagues, Town Halls (edit here to change a colour or name) |
 | `public/style.css` | Look and feel |
-| `public/assets/` | League and Town Hall icons |
-| `functions/api/[[path]].js` | The small server that saves and loads the roster |
+| `public/assets/` | League, Town Hall and war icons |
+| `public/sw.js`, `public/manifest.webmanifest`, `public/icons/` | Lets the site install to the home screen |
+| `functions/api/[[path]].js` | The small server: saves and loads the roster, reads the game (Sync, live CWL) |
 
 ## One-time setup
 
@@ -33,8 +34,9 @@ Shows members which of the 4 clans they're in for CWL. Players search their name
    - Type: **Secret**
    - Name: **`ADMIN_PASSWORD`** (exactly this)
    - Value: your password (use something long; it's shared between admins)
+   - Add a second secret, **`COC_API_TOKEN`**: a key from developer.clashofclans.com with IP `45.79.218.79`. Sync and live CWL need it.
 6. **Deployments → latest deployment → ⋯ → Retry deployment**, so the new settings take effect.
-7. Open `/admin`, enter the password, add the players and press **Save**.
+7. Open `/admin`, enter the password, press **Sync** to fill the bucket, pick the rosters and press **Save**.
 
 ## Notes
 

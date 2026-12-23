@@ -9,6 +9,8 @@
 //   GET  /api/admin    admin only — rosters plus the bucket
 //   PUT  /api/roster   admin only — saves everything
 //   GET  /api/sync     admin only — live member lists of the 4 in-game clans
+//   POST /api/players  admin only — Town Hall and league for up to 40 player tags
+//   GET  /api/live     anyone — the current CWL war of each clan (empty outside CWL)
 
 const CLAN_IDS = ["avengers", "mini", "avengers2", "camp"];
 const DEFAULT_CWL = { avengers: "Master II", mini: "Master II", avengers2: "Master III", camp: "Gold II" };
@@ -20,8 +22,12 @@ const cleanTag = (t) => { const s = String(t ?? "").trim().toUpperCase().replace
 const CWL = ["Champion I", "Champion II", "Champion III", "Master I", "Master II", "Master III",
   "Crystal I", "Crystal II", "Crystal III", "Gold I", "Gold II", "Gold III",
   "Silver I", "Silver II", "Silver III", "Bronze I", "Bronze II", "Bronze III"];
-const LEAGUES = ["", "skeleton", "barbarian", "archer", "wizard", "valkyrie", "witch", "golem", "pekka",
-  "titan", "dragon", "electro", "legend-III", "legend-II", "legend-I"];
+// Player leagues are stored as a tier number: 1 = Skeleton 1 … 33 = Electro 33, 34-36 = Legend III-I, 0 = none.
+// Older saves used a name; each maps to the first tier of that league until the next Sync.
+const OLD_LEAGUES = { skeleton: 1, barbarian: 4, archer: 7, wizard: 10, valkyrie: 13, witch: 16, golem: 19, pekka: 22,
+  titan: 25, dragon: 28, electro: 31, "legend-III": 34, "legend-II": 35, "legend-I": 36 };
+const cleanLeague = (v) => { const n = OLD_LEAGUES[v] ?? Number(v || 0); return Number.isInteger(n) && n >= 0 && n <= 36 ? n : null; };
+const tierOf = (m) => { const n = (Number((m?.leagueTier || m?.league)?.id) || 0) - 105000000; return n >= 1 && n <= 36 ? n : 0; };
 const MAX_IN_CLAN = 50;
 const MAX_IN_BUCKET = 400;
 const MAX_FAILS = 10;           // wrong passwords allowed…
@@ -43,6 +49,7 @@ async function readRoster(env) {
     if (!Array.isArray(c.players)) c.players = [];
   }
   if (!Array.isArray(r.bucket)) r.bucket = [];
+  for (const p of [...CLAN_IDS.flatMap((id) => r.clans[id].players), ...r.bucket]) p.league = cleanLeague(p.league) ?? 0;
   return r;
 }
 
@@ -76,15 +83,16 @@ function cleanPlayers(list, max, where, seenIds, inClan) {
   for (const p of list) {
     const name = String(p?.name ?? "").trim();
     const th = Number(p?.th);
-    const league = String(p?.league ?? "");
+    const league = cleanLeague(p?.league);
     let pid = String(p?.id ?? "").slice(0, 40);
     if (!name || name.length > 30) return [null, `Every player needs a name (max 30 characters).`];
     if (!Number.isInteger(th) || th < 1 || th > 20) return [null, `Bad Town Hall for ${name}.`];
-    if (!LEAGUES.includes(league)) return [null, `Bad league for ${name}.`];
+    if (league === null) return [null, `Bad league for ${name}.`];
     if (!pid || seenIds.has(pid)) pid = crypto.randomUUID();
     seenIds.add(pid);
     const tag = cleanTag(p?.tag);
-    players.push({ id: pid, name, th, league, joined: inClan && p.joined === true, ...(tag ? { tag } : {}) });
+    const at = CLAN_IDS.includes(p?.at) ? p.at : ""; // the in-game clan they were in at the last Sync
+    players.push({ id: pid, name, th, league, joined: inClan && p.joined === true, ...(tag ? { tag } : {}), ...(at ? { at } : {}) });
   }
   return [players, null];
 }
@@ -110,20 +118,31 @@ function clean(body) {
 
 const publicView = ({ updated, clans }) => ({ updated, clans });
 
+// One request to the Clash of Clans API. ttl = seconds Cloudflare may reuse the answer.
+async function coc(env, path, ttl = 0) {
+  const base = (env.COC_API_BASE || COC_API_DEFAULT).replace(/\/$/, "");
+  const key = String(env.COC_API_TOKEN || "").trim().replace(/^["']|["']$/g, "");
+  let r;
+  try {
+    r = await fetch(base + path, {
+      headers: { authorization: `Bearer ${key}`, accept: "application/json" },
+      ...(ttl ? { cf: { cacheTtlByStatus: { "200-299": ttl, "404": ttl, "400-403": 0, "405-599": 0 }, cacheEverything: true } } : {}),
+    });
+  } catch {
+    return { ok: false, status: 0 };
+  }
+  if (!r.ok) return { ok: false, status: r.status };
+  const data = await r.json().catch(() => null);
+  return data ? { ok: true, data } : { ok: false, status: 0 };
+}
+
 // Reads one in-game clan's current members. Returns { ok, members } or { ok: false, error }
 async function fetchMembers(env, tag) {
   if (!tag) return { ok: false, error: "No clan tag set." };
-  const base = (env.COC_API_BASE || COC_API_DEFAULT).replace(/\/$/, "");
-  let r;
-  try {
-    r = await fetch(`${base}/clans/${encodeURIComponent(tag)}/members?limit=50`, {
-      headers: { authorization: `Bearer ${env.COC_API_TOKEN}`, accept: "application/json" },
-    });
-  } catch {
-    return { ok: false, error: "Couldn't reach the Clash of Clans relay." };
-  }
+  const r = await coc(env, `/clans/${encodeURIComponent(tag)}/members?limit=50`);
   if (!r.ok) {
     const why = {
+      0: "Couldn't reach the Clash of Clans relay.",
       400: "Bad request to the Clash of Clans API.",
       403: "The API key was refused. Check COC_API_TOKEN and that the key's IP is 45.79.218.79.",
       404: `Clan ${tag} wasn't found. Check the clan tag.`,
@@ -132,11 +151,55 @@ async function fetchMembers(env, tag) {
     }[r.status] || `Clash of Clans API error (${r.status}).`;
     return { ok: false, error: why };
   }
-  const data = await r.json().catch(() => ({}));
-  const members = (data.items || []).map((m) => ({
-    tag: m.tag, name: m.name, th: m.townHallLevel || null, xp: m.expLevel || null, role: m.role || "",
+  const members = (r.data.items || []).map((m) => ({
+    tag: m.tag, name: m.name, th: m.townHallLevel || null, xp: m.expLevel || null, role: m.role || "", league: tierOf(m),
   }));
   return { ok: true, members };
+}
+
+// ---------- live CWL ----------
+const cocTime = (s) => { const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/.exec(s || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : 0; };
+const side = (c) => ({ name: c?.name || "", badge: c?.badgeUrls?.small || "", stars: c?.stars || 0, pct: Math.round((c?.destructionPercentage || 0) * 10) / 10, attacks: c?.attacks || 0 });
+
+function slimWar(w, tag, round) {
+  const us = w.clan?.tag === tag ? w.clan : w.opponent, them = us === w.clan ? w.opponent : w.clan;
+  const players = {}; // tag -> null (attack not used) or { s: stars, p: percent }
+  for (const m of us?.members || []) { const a = m.attacks?.[0]; players[m.tag] = a ? { s: a.stars, p: Math.round(a.destructionPercentage) } : null; }
+  return { round, state: w.state, start: cocTime(w.startTime), end: cocTime(w.endTime), size: w.teamSize || 0, us: side(us), them: side(them), players };
+}
+
+// The war being fought now; if there isn't one, the next one; if CWL just finished, the last one (for a day).
+async function liveWar(env, tag) {
+  if (!tag) return null;
+  const g = await coc(env, `/clans/${encodeURIComponent(tag)}/currentwar/leaguegroup`, 300);
+  if (!g.ok || !Array.isArray(g.data.rounds)) return null;
+  const rounds = g.data.rounds.map((r) => (r.warTags || []).filter((t) => t && t !== "#0"));
+  let last = rounds.length - 1;
+  while (last >= 0 && !rounds[last].length) last--;
+  let next = null;
+  for (let i = last; i >= 0 && i > last - 2; i--) {
+    const wars = await Promise.all(rounds[i].map((t) => coc(env, `/clanwarleagues/wars/${encodeURIComponent(t)}`, 60)));
+    const w = wars.find((x) => x.ok && (x.data.clan?.tag === tag || x.data.opponent?.tag === tag))?.data;
+    if (!w) continue;
+    const war = slimWar(w, tag, i + 1);
+    if (war.state === "inWar") return war;
+    if (war.state === "preparation") { next = war; continue; }
+    return next || (Date.now() - war.end < 24 * 3600_000 ? war : null);
+  }
+  return next;
+}
+
+// Kept in memory for a minute, so many visitors at once don't mean many lookups.
+let liveCache = { at: 0, data: null };
+async function live(env) {
+  if (!env.COC_API_TOKEN) return { clans: {} };
+  if (liveCache.data && Date.now() - liveCache.at < 60_000) return liveCache.data;
+  const roster = await readRoster(env);
+  const wars = await Promise.all(CLAN_IDS.map((id) => liveWar(env, roster.clans[id].tag).catch(() => null)));
+  const clans = {};
+  CLAN_IDS.forEach((id, i) => { if (wars[i]) clans[id] = wars[i]; });
+  liveCache = { at: Date.now(), data: { clans } };
+  return liveCache.data;
 }
 
 export async function onRequest({ request, env, params }) {
@@ -163,6 +226,20 @@ export async function onRequest({ request, env, params }) {
     const clans = {};
     CLAN_IDS.forEach((id, i) => (clans[id] = { tag: roster.clans[id].tag, ...results[i] }));
     return json({ clans });
+  }
+
+  if (path === "live" && method === "GET") return json(await live(env));
+
+  if (path === "players" && method === "POST") {
+    const denied = await guard(request, env);
+    if (denied) return denied;
+    if (!env.COC_API_TOKEN) return fail(500, "COC_API_TOKEN isn't set in Cloudflare yet.");
+    const body = await request.json().catch(() => ({}));
+    const tags = [...new Set((Array.isArray(body.tags) ? body.tags : []).map(cleanTag).filter(Boolean))].slice(0, 40);
+    const got = await Promise.all(tags.map((t) => coc(env, `/players/${encodeURIComponent(t)}`, 300)));
+    const players = {};
+    tags.forEach((t, i) => { if (got[i].ok) players[t] = { th: got[i].data.townHallLevel || null, league: tierOf(got[i].data) }; });
+    return json({ players });
   }
 
   if (path === "roster" && method === "PUT") {

@@ -16,7 +16,11 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link rel="icon" href="/assets/th/th18.png">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Avengers CWL">
+<meta property="og:image" content="/icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
@@ -26,8 +30,13 @@
 <main class="wrap wide">
   <header class="top">
     <h1 class="display">Avengers <span>CWL</span></h1>
+    <span class="offline" id="offline" hidden>Offline</span>
+    <button class="icon-btn" id="install" type="button" aria-label="Install app" title="Install app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
     <button class="theme-btn" type="button"></button>
   </header>
+
+  <!-- the visitor's own accounts -->
+  <section class="mine" id="mine" hidden></section>
 
   <label class="search" id="searchBox">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -54,10 +63,19 @@
   </section>
 </main>
 
+<div class="tip-bg" id="tip" hidden><div class="tip" role="dialog" aria-modal="true" aria-label="Install app">
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>Share</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>Add to Home Screen</div>
+</div></div>
+
 <script src="/common.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let data = null;
+let live = {};          // clan id -> its current CWL war
+let mine = [];          // the visitor's saved accounts: { id, tag, name }
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+mine = Array.isArray(store.get("cwl-mine")) ? store.get("cwl-mine") : [];
 let current = CLANS[0].id;
 const fromHash = location.hash.slice(1);
 if (CLANS.some((c) => c.id === fromHash)) current = fromHash;
@@ -65,6 +83,9 @@ if (CLANS.some((c) => c.id === fromHash)) current = fromHash;
 const people = (id) => data?.clans?.[id]?.players || [];
 const clanOf = (id) => CLANS.find((c) => c.id === id);
 const norm = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const ui = (n, cls = "") => `<img class="${cls}" src="/assets/ui/${n}.webp" alt="" width="64" height="64">`;
+const PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6Z"/></svg>';
+const OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>';
 const userIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6Z"/></svg>';
 
 function clanCard(c, tag = "button") {
@@ -72,7 +93,7 @@ function clanCard(c, tag = "button") {
   const on = tag === "div" || c.id === current;
   return `<${tag} class="clan ${on ? "on" : ""}" style="--c:${c.color}" ${tag === "button" ? `data-id="${c.id}" aria-pressed="${on}"` : ""}>
     ${clanHead(c)}
-    <span class="meta">${cwlBadge(d?.cwl)}<span class="count">${userIcon}${people(c.id).length}</span></span>
+    <span class="meta">${cwlBadge(d?.cwl)}${cardScore(c.id)}</span>
   </${tag}>`;
 }
 
@@ -80,15 +101,88 @@ function renderClans() {
   $("clans").innerHTML = CLANS.map((c) => clanCard(c)).join("");
 }
 
+// ---------- my accounts ----------
+const isMe = (m, p) => (m.tag && p.tag ? m.tag === p.tag : m.id === p.id || sameName(m.name, p.name));
+const isMine = (p) => mine.some((m) => isMe(m, p));
+function locate(m) {
+  for (const c of CLANS) { const p = people(c.id).find((x) => isMe(m, x)); if (p) return { p, c }; }
+  return null;
+}
+function toggleMine(p) {
+  mine = isMine(p) ? mine.filter((m) => !isMe(m, p)) : [...mine, { id: p.id, tag: p.tag || "", name: p.name }];
+  store.set("cwl-mine", mine);
+}
+function renderMine() {
+  $("mine").hidden = !mine.length;
+  $("mine").innerHTML = mine.map((m, i) => {
+    const at = locate(m);
+    if (!at) return `<div class="me none"><span class="me-go"><span class="me-txt"><b>${esc(m.name)}</b><span>Not picked yet</span></span></span><button class="me-x" data-x="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>`;
+    const { p, c } = at, tag = data.clans[c.id].tag;
+    return `<div class="me" style="--c:${c.color}">
+      <button class="me-go" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
+        <span class="me-txt"><b>${esc(p.name)}</b><span class="me-clan display">${esc(c.name)}</span></span>${warChip(c.id, p)}</button>
+      ${tag && !p.joined ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">Join</a>` : p.joined ? statusDot(p) : ""}
+      <button class="me-x" data-x="${i}" aria-label="Remove ${esc(p.name)}">×</button>
+    </div>`;
+  }).join("");
+}
+
+// ---------- live CWL ----------
+function warResult(w) {
+  if (w.us.stars !== w.them.stars) return w.us.stars > w.them.stars ? "Won" : "Lost";
+  return w.us.pct === w.them.pct ? "Draw" : w.us.pct > w.them.pct ? "Won" : "Lost";
+}
+function timeLeft(ms) {
+  const m = Math.max(0, Math.ceil(ms / 60000));
+  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+}
+function cardScore(id) {
+  const w = live[id];
+  if (w?.state === "inWar") return `<span class="count score">${ui("star")}${w.us.stars}–${w.them.stars}</span>`;
+  return `<span class="count">${userIcon}${people(id).length}</span>`;
+}
+function warCard(id) {
+  const w = live[id];
+  if (!w) return "";
+  const prep = w.state === "preparation", over = !prep && w.state !== "inWar";
+  const mid = over ? `<b class="res ${warResult(w).toLowerCase()}">${warResult(w)}</b>`
+    : `<b class="clock">${ui(prep ? "shield" : "clock")}<span data-until="${prep ? w.start : w.end}">${timeLeft((prep ? w.start : w.end) - Date.now())}</span></b>`;
+  const badge = /^https:\/\/[\w.-]+\.clashofclans\.com\//.test(w.them.badge) ? `<img class="crest" src="${esc(w.them.badge)}" alt="" width="70" height="70">` : "";
+  const nums = (x) => prep ? "" : `<b class="stars">${ui("star")}${x.stars}</b><small>${x.pct}%</small><small>${ui("sword")}${x.attacks}/${w.size}</small>`;
+  return `<div class="war ${prep ? "prep" : over ? "over" : "on"}">
+    <div class="war-top"><span class="round">${prep ? "" : over ? "" : '<i class="pulse"></i>'}Round ${w.round}</span>${mid}</div>
+    <div class="war-vs"><span class="side"><img class="crest" src="/assets/clans/${id}.png" alt="" width="70" height="70">${nums(w.us)}</span>
+      ${ui("attack", "vs")}<span class="side them">${nums(w.them)}${badge}</span></div>
+    <div class="war-opp">${esc(w.them.name)}</div>
+  </div>`;
+}
+// a player's attack this round: stars, still to attack, or missed. Nothing if they aren't in the line-up.
+function warChip(id, p) {
+  const w = live[id];
+  if (!w || !p.tag || !(p.tag in w.players)) return "";
+  const a = w.players[p.tag];
+  if (a) return `<span class="stars3" title="${a.s} stars, ${a.p}%" aria-label="${a.s} stars">${[1, 2, 3].map((n) => ui(n <= a.s ? "star" : "star_empty")).join("")}</span>`;
+  if (w.state === "preparation") return `<span class="todo prep" title="In the line-up" aria-label="In the line-up">${ui("sword")}</span>`;
+  if (w.state === "inWar") return `<span class="todo" title="Attack left" aria-label="Attack left">${ui("sword")}</span>`;
+  return `<span class="missed">Missed</span>`;
+}
+setInterval(() => document.querySelectorAll("[data-until]").forEach((el) => (el.textContent = timeLeft(el.dataset.until - Date.now()))), 20000);
+
+// withClan: the short version used in search results
 function playerRow(p, c, withClan) {
   const tag = isGeneral(data?.clans?.[c.id], p) ? generalTag : "";
-  return `${statusDot(p)}${thIcon(p.th)}<span class="name"><span class="nm-line"><span class="nm-txt">${esc(p.name)}</span>${tag}</span>${withClan ? `<span class="sub">${esc(c.name)}</span>` : ""}</span>${leagueIcon(p.league)}`;
+  return `${statusDot(p)}${thIcon(p.th)}<span class="name"><span class="nm-line"><span class="nm-txt">${esc(p.name)}</span>${tag}</span>${withClan ? `<span class="sub">${esc(c.name)}</span>` : ""}</span>${withClan ? "" : warChip(c.id, p)}${leagueIcon(p.league)}`;
+}
+const pinBtn = (p, short) => `<button class="pin ${isMine(p) ? "on" : ""}" data-pin="${esc(p.id)}" aria-pressed="${isMine(p)}">${PIN}${short || isMine(p) ? "Me" : "That's me"}</button>`;
+function openBtn(id) {
+  const tag = data?.clans?.[id]?.tag;
+  return tag ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">${OPEN}Open clan</a>` : "";
 }
 
 function listHtml(c, flashId) {
   const list = orderedPlayers(data?.clans?.[c.id]);
   return list.length
-    ? list.map((p, i) => `<li class="row ${p.id === flashId ? "flash" : ""}" style="--i:${Math.min(i, 12)}" data-pid="${esc(p.id)}">${playerRow(p, c)}</li>`).join("")
+    ? list.map((p, i) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" style="--i:${Math.min(i, 12)}" data-pid="${esc(p.id)}">${playerRow(p, c)}</li>`).join("")
     : `<li class="empty">Roster coming soon</li>`;
 }
 
@@ -97,7 +191,7 @@ function renderList(flashId, anim) {
   const c = clanOf(current);
   document.documentElement.style.setProperty("--accent", c.color);
   $("clanView").style.setProperty("--c", c.color);
-  $("head").innerHTML = `<h2 class="display">${esc(c.name)}</h2>${generalLine(data?.clans?.[current])}`;
+  $("head").innerHTML = `<div class="lh"><h2 class="display">${esc(c.name)}</h2>${openBtn(current)}</div>${generalLine(data?.clans?.[current])}${warCard(current)}`;
   $("list").innerHTML = listHtml(c, flashId);
   const box = $("listBox");
   box.classList.remove("anim-in", "anim-left", "anim-right");
@@ -109,16 +203,19 @@ function renderBoard(flashId) {
   $("board").innerHTML = CLANS.map((c) => `
     <div class="col" style="--c:${c.color}" id="col-${c.id}">
       ${clanCard(c, "div")}
-      ${generalLine(data?.clans?.[c.id])}
+      <div class="lh">${generalLine(data?.clans?.[c.id]) || "<span></span>"}${openBtn(c.id)}</div>
+      ${warCard(c.id)}
       <ul class="list">${listHtml(c, flashId)}</ul>
     </div>`).join("");
 }
 
 const desktop = matchMedia("(min-width: 1024px)");
 function renderAll(flashId, anim) {
+  renderMine();
   renderClans();
   renderList(flashId, anim);
   renderBoard(flashId);
+  $("board").classList.toggle("anim", !!anim);
   if (flashId) document.querySelector(`${desktop.matches ? "#board" : "#list"} .row.flash`)?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
@@ -168,16 +265,17 @@ function renderSearch() {
   let html = "";
   if (top) {
     const { p, c } = top;
-    html += `<button class="you" style="--c:${c.color}" data-clan="${c.id}" data-pid="${esc(p.id)}">
-      <span class="you-top"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
+    html += `<div class="you" style="--c:${c.color}">
+      <button class="you-top" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
         <span class="you-txt"><span class="you-k">You're in</span><span class="you-n display">${esc(c.name)}</span>${cwlBadge(data.clans[c.id]?.cwl)}${generalLine(data.clans[c.id])}</span>
-        <span class="go">›</span></span>
-      <span class="row">${playerRow(p, c)}</span>
-    </button>`;
+        <span class="go">›</span></button>
+      <div class="row">${playerRow(p, c)}</div>
+      <div class="you-act">${pinBtn(p)}${openBtn(c.id)}</div>
+    </div>`;
   }
   if (rest.length) {
     if (top) html += `<div class="sub-h">Other matches</div>`;
-    html += `<div class="list">${rest.map(({ p, c }) => `<button class="row" style="--c:${c.color}" data-clan="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c, true)}<span class="go">›</span></button>`).join("")}</div>`;
+    html += `<div class="list">${rest.map(({ p, c }) => `<div class="row" style="--c:${c.color}"><button class="row-go" data-clan="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c, true)}</button>${pinBtn(p, true)}</div>`).join("")}</div>`;
   }
   $("results").innerHTML = html;
 }
@@ -186,7 +284,21 @@ $("clans").addEventListener("click", (e) => {
   const b = e.target.closest(".clan");
   if (b) select(b.dataset.id);
 });
+$("mine").addEventListener("click", (e) => {
+  const x = e.target.closest("[data-x]");
+  if (x) { mine.splice(Number(x.dataset.x), 1); store.set("cwl-mine", mine); return renderAll(); }
+  const b = e.target.closest("[data-clan]");
+  if (!b) return;
+  $("q").value = ""; renderSearch();
+  select(b.dataset.clan, b.dataset.pid);
+});
 $("results").addEventListener("click", (e) => {
+  const pin = e.target.closest("[data-pin]");
+  if (pin) {
+    const hit = CLANS.flatMap((c) => people(c.id)).find((p) => p.id === pin.dataset.pin);
+    if (hit) { toggleMine(hit); renderAll(); renderSearch(); }
+    return;
+  }
   const b = e.target.closest("[data-clan]");
   if (!b) return;
   $("q").value = "";
@@ -196,25 +308,75 @@ $("results").addEventListener("click", (e) => {
 $("q").addEventListener("input", renderSearch);
 $("clear").addEventListener("click", (e) => { e.preventDefault(); $("q").value = ""; renderSearch(); $("q").focus(); });
 
-async function load() {
+let loadedAt = 0;
+async function load(first) {
+  let fresh = null;
   try {
     const r = await fetch("/api/roster", { cache: "no-store" });
-    if (!r.ok) throw new Error();
-    data = await r.json();
-  } catch {
-    data = { clans: {} };
+    if (r.ok) fresh = await r.json();
+  } catch {}
+  $("offline").hidden = !!fresh || !data;
+  if (fresh) {
+    const changed = !data || fresh.updated !== data.updated;
+    data = fresh;
+    loadedAt = Date.now();
+    store.set("cwl-data", data);
+    if (changed) show(first);
+  } else if (!data) {
     renderClans();
     const msg = `<li class="empty">Couldn't load the roster. Pull down to refresh.</li>`;
     $("list").innerHTML = msg;
     $("board").innerHTML = `<ul class="list" style="grid-column:1/-1">${msg}</ul>`;
     return;
   }
-  renderAll(null, "in");
+  loadLive();
+}
+let shown = false;
+function show(first) {
+  if (!shown && !clanOf(fromHash)) { // open on the visitor's own clan
+    const at = mine.map(locate).find(Boolean);
+    if (at) current = at.c.id;
+  }
+  renderAll(null, first && !shown ? "in" : undefined);
+  shown = true;
   renderSearch();
 }
-renderClans();
+async function loadLive() {
+  try {
+    const r = await fetch("/api/live", { cache: "no-store" });
+    if (!r.ok) return;
+    const next = (await r.json()).clans || {};
+    if (JSON.stringify(next) === JSON.stringify(live)) return;
+    live = next;
+    renderAll();
+    if ($("q").value.trim()) renderSearch();
+  } catch {}
+}
+// keep war scores fresh while the page is open, and the roster when coming back to it
+setInterval(() => { if (!document.hidden && Object.values(live).some((w) => w.state !== "warEnded")) loadLive(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt > 60000) load(); });
+
+// ---------- install ----------
+let installEvent = null;
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+if (ios && !standalone) $("install").hidden = false;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; $("install").hidden = false; });
+addEventListener("appinstalled", () => { $("install").hidden = true; });
+$("install").addEventListener("click", async () => {
+  if (!installEvent) { $("tip").hidden = false; return; }
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+  $("install").hidden = true;
+});
+$("tip").addEventListener("click", () => { $("tip").hidden = true; });
+
+// show the last roster straight away, then get the latest
+data = store.get("cwl-data");
+if (data?.clans) show(true); else { data = null; renderClans(); }
 document.documentElement.style.setProperty("--accent", clanOf(current).color);
-load();
+load(true);
 </script>
 </body>
 </html>

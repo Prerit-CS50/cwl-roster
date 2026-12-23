@@ -13,7 +13,7 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link rel="icon" href="/assets/th/th18.png">
+<link rel="icon" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@
   .col-title .crest-ic svg { width: 19px; height: 19px; }
   .col-title h2 { margin: 0; font-size: 22px; color: var(--c); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  @media (max-width: 440px) { .admin .top h1 { font-size: 21px; white-space: nowrap; } .admin .top { gap: 4px; } .admin .top a, .admin .top .link { font-size: 13px; padding: 8px 4px; } }
+  @media (max-width: 440px) { .admin .top h1 { font-size: 21px; white-space: nowrap; } }
   .ctl select, .gen select, .filter { height: 36px; padding: 0 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 14px; font-weight: 600; min-width: 0; }
   .filter { flex: 1; font-weight: 500; outline: none; }
   .filter:focus { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
@@ -138,6 +138,39 @@
   .rep ul { margin: 0; padding-left: 18px; color: var(--mute); font-size: 14px; }
   .rep .btn { width: 100%; margin-top: 16px; }
 
+  .tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tools button { height: 54px; display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; }
+  .tools button:hover:not(:disabled) { background: var(--card2); }
+  .tools button:disabled { opacity: .35; cursor: default; }
+  .tools button.on, .tools button.on:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+  .tools svg { width: 19px; height: 19px; }
+  .top a.icon-btn { padding: 0; }
+
+  .filters { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+  .filters .filter { width: 100%; }
+  .filters select { max-width: 104px; }
+  .picking .filters { flex-basis: 100%; }
+  .filters select.on { border-color: var(--c); }
+  .at { flex: none; width: 24px; height: 24px; object-fit: contain; }
+
+  /* picking several players at once */
+  .row.pickable { cursor: pointer; padding: 6px 10px; user-select: none; -webkit-user-select: none; }
+  .row.pickable .name { font-size: 15.5px; }
+  .row.pickable .ic, .row.pickable .lg-none { width: 38px; height: 38px; }
+  .row.pickable.sel { background: color-mix(in srgb, var(--c) 20%, transparent); }
+  .tick { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line2); display: grid; place-items: center; }
+  .sel .tick { background: var(--c); border-color: var(--c); color: var(--bg); }
+  .tick svg { width: 16px; height: 16px; opacity: 0; } .sel .tick svg { opacity: 1; }
+  .all { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: none; color: color-mix(in srgb, var(--c) 70%, var(--mix)); font-size: 13px; font-weight: 700; }
+  .movebar .in { gap: 6px; }
+  .movebar .n { min-width: 30px; text-align: center; font-size: 22px; }
+  .to { flex: 1; min-width: 0; height: 58px; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 14%, var(--card)); font-size: 11.5px; font-weight: 700; padding: 0; }
+  .to img, .to svg { width: 30px; height: 30px; object-fit: contain; } .to svg { color: var(--c); padding: 3px; }
+  .to:disabled { opacity: .35; cursor: default; }
+  .movebar .x { flex: none; width: 40px; height: 58px; border: 0; background: none; color: var(--mute); font-size: 24px; }
+  .dc textarea { width: 100%; height: 230px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; resize: vertical; outline: none; margin-bottom: 8px; }
+  .dc .btn { width: 100%; margin-bottom: 14px; }
+
   /* ---------- desktop: bucket + 4 clans side by side ---------- */
   @media (min-width: 1200px) {
     .wrap.admin { max-width: 1680px; padding: 22px 24px 0; }
@@ -149,7 +182,9 @@
     .col-title h2 { font-size: 19px; }
     .pick { width: 40px; height: 40px; }
     .pick .ic, .pick .lg-none { width: 34px; height: 34px; }
-    .name-in { font-size: 14.5px; padding: 0 6px; }
+    .name-in { font-size: 14.5px; padding: 0 2px; }
+    .row.edit:not(.pickable) { gap: 3px; } .row.edit .more { width: 24px; }
+    .filters { grid-template-columns: 1fr 1fr; } .filters .filter { grid-column: 1 / -1; } .filters select { max-width: none; }
     .savebar .in { max-width: 1680px; }
     #editor { padding-bottom: 0; }
   }
@@ -159,9 +194,7 @@
 <main class="wrap admin">
   <header class="top">
     <h1 class="display">Roster <span>Admin</span></h1>
-    <button class="link" id="syncBtn" type="button" hidden title="Read the live clan member lists from the game">Sync</button>
-    <button class="link" id="importBtn" type="button" hidden>Import</button>
-    <a href="/" target="_blank" rel="noopener">View roster ↗</a>
+    <a class="icon-btn" href="/" target="_blank" rel="noopener" aria-label="View roster" title="View roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
     <button class="theme-btn" type="button"></button>
   </header>
 
@@ -176,6 +209,13 @@
   </section>
 
   <section id="editor" hidden>
+    <div class="tools">
+      <button id="syncBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.700-2.5M21 20v-5.5h-5.5"/></svg>Sync</button>
+      <button id="selBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5.5-6"/></svg>Select</button>
+      <button id="undoBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg>Undo</button>
+      <button id="importBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg>Import</button>
+      <button id="discordBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-2A2.5 2.5 0 0 0 13 4H6a2.5 2.5 0 0 0-2.5 2.5v7A2.5 2.5 0 0 0 6 16h2.5"/></svg>Discord</button>
+    </div>
     <nav class="clans" id="tabs"></nav>
     <div class="cols" id="cols"></div>
   </section>
@@ -184,6 +224,8 @@
 <div class="savebar" id="savebar" hidden>
   <div class="in"><span class="msg" id="msg">No changes</span><button class="btn" id="save" disabled>Save</button></div>
 </div>
+
+<div class="savebar movebar" id="movebar" hidden><div class="in" id="moveIn"></div></div>
 
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><h3 class="display" id="sheetTitle"></h3><div id="sheetBody"></div></div>
@@ -200,7 +242,10 @@ let password = "";
 let state = null;       // what's on screen: { updated, clans, bucket }
 let savedJSON = "";     // what's on the server
 let current = CLANS[0].id;
-let filter = "";        // bucket search
+let filter = "", fTh = "", fAt = ""; // bucket search, Town Hall and current-clan filters
+let selecting = false;  // picking several players at once
+const picked = new Set();
+let undos = [], last = "", lastTyping = false; // earlier versions of what's on screen
 let sheetPick = null;
 let message = null;     // { text, kind } shown in the save bar
 
@@ -231,7 +276,7 @@ async function api(method, path, body) {
 
 // ---------- login ----------
 function showLogin(err = "") {
-  $("login").hidden = false; $("editor").hidden = true; $("savebar").hidden = true; $("importBtn").hidden = true; $("syncBtn").hidden = true;
+  $("login").hidden = false; $("editor").hidden = true; $("savebar").hidden = true; $("movebar").hidden = true;
   $("loginErr").textContent = err;
   $("pw").focus();
 }
@@ -251,8 +296,9 @@ async function openEditor() {
   if (!r.ok) return showLogin(r.data.error || "Couldn't load the roster.");
   state = r.data;
   prepare();
-  savedJSON = snapshot();
-  $("login").hidden = true; $("editor").hidden = false; $("savebar").hidden = false; $("importBtn").hidden = false; $("syncBtn").hidden = false;
+  savedJSON = last = snapshot();
+  undos = [];
+  $("login").hidden = true; $("editor").hidden = false; $("savebar").hidden = false;
   render();
 }
 
@@ -303,14 +349,21 @@ function generalSelect(id) {
     </select>`;
 }
 
+const allBtn = (id) => (selecting ? `<button class="all" type="button">${visible(id).length && visible(id).every((p) => picked.has(p.id)) ? "Clear" : "Select all"}</button>` : "");
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const atIcon = (p) => (p.at ? `<img class="at" src="/assets/clans/${p.at}.png" alt="${esc(colOf(p.at).name)}" title="In ${esc(colOf(p.at).name)} now" width="160" height="160">` : "");
+
 function headHtml(id) {
   const c = colOf(id);
   if (id === "bucket") {
     return `<div class="col-title"><span class="crest-ic">${INBOX}</span><h2 class="display">Bucket</h2>${countHtml(id)}</div>
-      <div class="ctl"><input class="filter" type="search" placeholder="Search bucket" value="${esc(filter)}" aria-label="Search bucket"></div>
-      <div class="hint">Not shown on the public page. Sorted by Town Hall.</div>`;
+      <div class="ctl"><div class="filters"><input class="filter" type="search" placeholder="Search" value="${esc(filter)}" aria-label="Search bucket">
+        <select class="f-th ${fTh ? "on" : ""}" aria-label="Town Hall"><option value="">TH</option>${[...new Set([...state.bucket.map((p) => p.th), ...(fTh ? [Number(fTh)] : [])])].sort((a, b) => b - a).map((t) => `<option value="${t}" ${String(t) === fTh ? "selected" : ""}>TH${t}</option>`).join("")}</select>
+        <select class="f-at ${fAt ? "on" : ""}" aria-label="Clan they're in now"><option value="">Clan</option>${CLANS.map((x) => `<option value="${x.id}" ${x.id === fAt ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="none" ${fAt === "none" ? "selected" : ""}>None</option></select></div>
+        ${allBtn(id)}</div>`;
   }
   const clan = state.clans[id], custom = isCustom(id);
+  if (selecting) return `<div class="col-title"><img class="crest" src="/assets/clans/${id}.png" alt="" width="160" height="160"><h2 class="display">${esc(c.name)}</h2>${countHtml(id)}</div><div class="ctl">${allBtn(id)}</div>`;
   return `<div class="col-title"><img class="crest" src="/assets/clans/${id}.png" alt="" width="160" height="160"><h2 class="display">${esc(c.name)}</h2>${countHtml(id)}</div>
     <div class="ctl">
       <select class="cwl-sel" aria-label="CWL league">${CWL_LEAGUES.map((l) => `<option ${l === clan.cwl ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -321,6 +374,8 @@ function headHtml(id) {
 }
 
 function rowHtml(id, p) {
+  if (selecting) return `<li class="row edit pickable ${picked.has(p.id) ? "sel" : ""}" data-pid="${esc(p.id)}" role="checkbox" tabindex="0" aria-checked="${picked.has(p.id)}">
+    <span class="tick">${TICK}</span>${thIcon(p.th)}<span class="name">${esc(p.name)}</span>${id === "bucket" ? atIcon(p) : statusDot(p)}${leagueIcon(p.league)}</li>`;
   const desk = desktop.matches;
   const showHandle = desk || isCustom(id);
   return `<li class="row edit" data-pid="${esc(p.id)}">
@@ -328,6 +383,7 @@ function rowHtml(id, p) {
     ${id === "bucket" ? "" : `<button class="stat" data-act="joined" title="${p.joined ? "In the clan: tap to mark not joined" : "Not in the clan yet: tap to mark joined"}">${statusDot(p)}</button>`}
     <button class="pick" data-act="th" title="Town Hall">${thIcon(p.th)}</button>
     <input class="name-in" value="${esc(p.name)}" maxlength="30" placeholder="Player name" aria-label="Player name">
+    ${id === "bucket" ? atIcon(p) : ""}
     <button class="pick" data-act="league" title="League">${leagueIcon(p.league)}</button>
     <button class="more" data-act="more" aria-label="More">⋯</button>
   </li>`;
@@ -335,7 +391,7 @@ function rowHtml(id, p) {
 
 function listHtml(id) {
   const list = players(id);
-  if (!list.length) return `<li class="empty">${id === "bucket" ? "Bucket is empty. Use Import to add players." : "No players yet"}</li>`;
+  if (!list.length) return `<li class="empty">${id === "bucket" ? "Empty" : "No players yet"}</li>`;
   return list.map((p) => rowHtml(id, p)).join("");
 }
 
@@ -344,7 +400,7 @@ function colHtml(id) {
   return `<section class="col" data-col="${id}" style="--c:${c.color}">
     <div class="col-head">${headHtml(id)}</div>
     <ul class="list" data-list="${id}">${listHtml(id)}</ul>
-    <button class="add" type="button">+ Add player</button>
+    ${selecting ? "" : '<button class="add" type="button">+ Add player</button>'}
   </section>`;
 }
 
@@ -360,18 +416,72 @@ function render() {
   document.querySelectorAll(".col .list").forEach((l) => { if (scrolls[l.dataset.list]) l.scrollTop = scrolls[l.dataset.list]; });
   applyFilter();
   markNames();
+  renderMoveBar();
 }
 desktop.addEventListener("change", () => state && render());
 
+// bucket players that match the filters (clans aren't filtered)
+function visible(id) {
+  if (id !== "bucket") return players(id);
+  const q = norm(filter);
+  return state.bucket.filter((p) => (!q || norm(p.name).includes(q)) && (!fTh || p.th === Number(fTh)) && (!fAt || (p.at || "none") === fAt));
+}
 function applyFilter() {
   const list = document.querySelector('.list[data-list="bucket"]');
   if (!list) return;
-  const q = norm(filter);
-  list.querySelectorAll(".row.edit").forEach((row) => {
-    const p = state.bucket.find((x) => x.id === row.dataset.pid);
-    row.classList.toggle("hide", !!q && !(p && (norm(p.name).includes(q) || `th${p.th}` === q.replace(/\s/g, ""))));
-  });
+  const show = new Set(visible("bucket").map((p) => p.id));
+  list.querySelectorAll(".row.edit").forEach((row) => row.classList.toggle("hide", !show.has(row.dataset.pid)));
 }
+
+// ---------- picking several players at once ----------
+function renderMoveBar() {
+  $("selBtn").classList.toggle("on", selecting);
+  $("cols").classList.toggle("picking", selecting);
+  $("movebar").hidden = !selecting;
+  $("savebar").hidden = selecting;
+  if (!selecting) return;
+  const n = picked.size;
+  $("moveIn").innerHTML = `<b class="n display">${n}</b>` + [...CLANS, BUCKET].map((c) =>
+    `<button class="to" data-to="${c.id}" style="--c:${c.color}" ${n ? "" : "disabled"} aria-label="Move to ${esc(c.name)}" title="Move to ${esc(c.name)}">${c.id === "bucket" ? INBOX : `<img src="/assets/clans/${c.id}.png" alt="">`}${players(c.id).length}${c.id === "bucket" ? "" : `/${ROSTER_SIZE}`}</button>`).join("") +
+    `<button class="x" id="selDone" type="button" aria-label="Done">×</button>`;
+}
+function setSelecting(on) { selecting = on; picked.clear(); render(); }
+function togglePick(row) {
+  const pid = row.dataset.pid;
+  picked.has(pid) ? picked.delete(pid) : picked.add(pid);
+  row.classList.toggle("sel", picked.has(pid));
+  row.setAttribute("aria-checked", picked.has(pid));
+  renderMoveBar();
+}
+$("selBtn").addEventListener("click", () => setSelecting(!selecting));
+$("moveIn").addEventListener("click", (e) => {
+  if (e.target.closest("#selDone")) return setSelecting(false);
+  const to = e.target.closest("[data-to]")?.dataset.to;
+  if (!to || !picked.size) return;
+  for (const pid of picked) if (findPlayer(pid)?.col !== to) movePlayer(pid, to);
+  picked.clear();
+  render();
+});
+
+// ---------- undo ----------
+function track(typing = false) {
+  const now = snapshot();
+  if (now === last) return;
+  if (!(typing && lastTyping)) { undos.push(last); if (undos.length > 60) undos.shift(); }
+  last = now; lastTyping = typing;
+}
+function undo() {
+  if (!undos.length) return;
+  last = undos.pop(); lastTyping = false;
+  Object.assign(state, JSON.parse(last));
+  for (const pid of [...picked]) if (!findPlayer(pid)) picked.delete(pid);
+  message = null;
+  render();
+}
+$("undoBtn").addEventListener("click", undo);
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && state && !$("editor").hidden && !e.target.closest("input, textarea")) { e.preventDefault(); undo(); }
+});
 
 function dupNames() {
   const seen = new Map();
@@ -382,13 +492,15 @@ function dupNames() {
   return new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
 }
 
-function markNames() {
+function markNames(typing) {
+  track(typing);
   const dups = dupNames();
   document.querySelectorAll(".row.edit").forEach((row) => {
     const found = findPlayer(row.dataset.pid);
     if (!found) return;
     const { p } = found;
     const input = row.querySelector(".name-in");
+    if (!input) return;
     const isDup = dups.has(norm(p.name));
     input.classList.toggle("bad", isDup || (message?.kind === "bad" && !p.name.trim()));
     input.title = isDup ? "This name is in the roster more than once" : "";
@@ -397,6 +509,8 @@ function markNames() {
 }
 
 function updateBar() {
+  track();
+  $("undoBtn").disabled = !undos.length;
   const d = dirty();
   $("save").disabled = !d;
   const dups = dupNames().size;
@@ -426,7 +540,7 @@ $("cols").addEventListener("input", (e) => {
   p.name = e.target.value;
   if (wasGeneral && p.name.trim()) state.clans[id].general = p.name.trim(); // renaming the general keeps them general
   message = null;
-  markNames();
+  markNames(true);
 });
 
 $("cols").addEventListener("change", (e) => {
@@ -435,14 +549,30 @@ $("cols").addEventListener("change", (e) => {
     if (id !== "bucket") e.target.closest(".col").querySelector(".gen").innerHTML = generalSelect(id);
     return;
   }
+  if (e.target.classList.contains("f-th")) { fTh = e.target.value; return render(); }
+  if (e.target.classList.contains("f-at")) { fAt = e.target.value; return render(); }
   if (e.target.classList.contains("tag-in")) { state.clans[id].tag = e.target.value.trim().toUpperCase(); e.target.value = state.clans[id].tag; message = null; updateBar(); }
   if (e.target.classList.contains("cwl-sel")) { state.clans[id].cwl = e.target.value; message = null; renderTabs(); updateBar(); }
   if (e.target.classList.contains("gen-sel")) { state.clans[id].general = e.target.value; message = null; updateBar(); }
 });
 
+$("cols").addEventListener("keydown", (e) => {
+  const row = e.target.closest(".pickable");
+  if (row && (e.key === " " || e.key === "Enter")) { e.preventDefault(); togglePick(row); }
+});
 $("cols").addEventListener("click", (e) => {
   const id = colIdOf(e.target);
   if (!id) return;
+
+  if (selecting) {
+    if (e.target.closest(".all")) {
+      const vis = visible(id), clear = vis.every((p) => picked.has(p.id));
+      vis.forEach((p) => (clear ? picked.delete(p.id) : picked.add(p.id)));
+      return render();
+    }
+    const row = e.target.closest(".pickable");
+    return row && togglePick(row);
+  }
 
   const ord = e.target.closest("[data-order]");
   if (ord) {
@@ -455,9 +585,9 @@ $("cols").addEventListener("click", (e) => {
   }
 
   if (e.target.closest(".add")) {
-    const p = { id: newId(), name: "", th: 19, league: "" };
+    const p = { id: newId(), name: "", th: 19, league: 0 };
     players(id).push(p);
-    if (id === "bucket") { filter = ""; }
+    if (id === "bucket") { filter = fTh = fAt = ""; }
     message = null;
     render();
     const input = document.querySelector(`.row[data-pid="${p.id}"] .name-in`);
@@ -484,7 +614,7 @@ $("cols").addEventListener("click", (e) => {
     openSheet(`League · ${p.name || "player"}`, colOf(id).color, `<div class="grid">
       <button class="opt ${!p.league ? "on" : ""}" data-v="">${leagueIcon("")}None</button>
       ${LEAGUES.slice().reverse().map((l) => `<button class="opt ${l.id === p.league ? "on" : ""}" data-v="${l.id}">${leagueIcon(l.id)}${esc(l.name)}</button>`).join("")}</div>`,
-      (v) => { p.league = v; });
+      (v) => { p.league = Number(v); });
   }
   if (b.dataset.act === "more") {
     const i = list.indexOf(p);
@@ -518,7 +648,7 @@ function movePlayer(pid, to, index) {
   const dest = players(to);
   if (to === found.col && index > at) index--; // same list: account for the removed row
   if (index == null || index > dest.length) index = dest.length;
-  if (to !== found.col) found.p.joined = false; // moved to a different clan: not joined there yet
+  if (to !== found.col) found.p.joined = to !== "bucket" && found.p.at === to; // green only if they were in that clan at the last Sync
   dest.splice(index, 0, found.p);
   message = null;
 }
@@ -655,6 +785,7 @@ $("syncBtn").addEventListener("click", async () => {
   if (r.status === 401) { try { sessionStorage.removeItem("cwl-admin"); } catch {} message = null; return showLogin("Password changed. Enter it again."); }
   if (!r.ok) { message = { text: r.data.error || "Sync failed. Check your connection.", kind: "bad" }; return updateBar(); }
   report = applySync(r.data.clans);
+  await fillFromProfiles(report);
   message = { text: "Synced. Review, then press Save.", kind: "" };
   render();
   showReport();
@@ -683,10 +814,13 @@ function applySync(game) {
     if (cands.length === 1 && rosterNames.get(k) === 1) { x.p.tag = cands[0].tag; byTag.set(x.p.tag, x); linked++; }
   }
 
-  // 2. Town Hall upgrades
+  // 2. Town Hall upgrades, leagues, and which clan each player is in now
   const thUp = [];
+  let leagues = 0;
   for (const x of all) {
     const m = x.p.tag && members.get(x.p.tag);
+    if (m?.league && m.league !== x.p.league) { x.p.league = m.league; leagues++; }
+    if (m) x.p.at = m.clan; else if (!errors.length) delete x.p.at;
     if (m?.th && m.th !== x.p.th) { thUp.push(`${x.p.name}: TH${x.p.th} → TH${m.th}`); x.p.th = m.th; }
   }
 
@@ -700,14 +834,29 @@ function applySync(game) {
   const added = [];
   for (const m of members.values()) {
     if (byTag.has(m.tag)) continue;
-    const p = { id: newId(), name: m.name.slice(0, 30), th: m.th || 19, league: "", tag: m.tag };
+    const p = { id: newId(), name: m.name.slice(0, 30), th: m.th || 19, league: m.league || 0, tag: m.tag, at: m.clan };
     state.bucket.push(p);
     added.push({ pid: p.id, name: m.name, th: m.th, xp: m.xp, tag: m.tag, clan: CLANS.find((c) => c.id === m.clan).name, linkedTo: null });
   }
 
   // roster players not found in any of the 4 clans (left, renamed, or name used twice)
   const notFound = all.filter((x) => !(x.p.tag && members.has(x.p.tag))).map((x) => x.p.id);
-  return { members, errors, linked, thUp, added, notFound };
+  return { members, errors, linked, thUp, leagues, added, notFound };
+}
+
+// Players outside the 4 clans, or whose league wasn't in the member list: look up their own profiles
+async function fillFromProfiles(rp) {
+  const need = COLS.flatMap((c) => players(c.id)).filter((p) => p.tag && (!p.league || !rp.members.has(p.tag)));
+  for (let i = 0; i < need.length; i += 40) {
+    const batch = need.slice(i, i + 40);
+    const r = await api("POST", "players", { tags: batch.map((p) => p.tag) });
+    if (!r.ok) return;
+    for (const p of batch) {
+      const m = r.data.players?.[p.tag];
+      if (m?.league && m.league !== p.league) { p.league = m.league; rp.leagues++; }
+      if (m?.th && m.th !== p.th) { rp.thUp.push(`${p.name}: TH${p.th} → TH${m.th}`); p.th = m.th; }
+    }
+  }
 }
 
 const greenCount = () => CLANS.reduce((n, c) => n + players(c.id).filter((p) => p.joined).length, 0);
@@ -724,7 +873,7 @@ function showReport() {
   h += `<h4>Roster</h4><div class="stats">
       <div class="stat-box g"><b>${green}</b><span>in their clan</span></div>
       <div class="stat-box r"><b>${total - green}</b><span>not joined yet</span></div>
-      <div class="stat-box"><b>${rp.linked}</b><span>newly linked</span></div></div>`;
+      <div class="stat-box"><b>${rp.leagues}</b><span>leagues updated</span></div></div>`;
   if (rp.thUp.length) h += `<h4>Town Hall updated (${rp.thUp.length})</h4><ul>${rp.thUp.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
   if (rp.added.length) {
     h += `<h4>New in the clans, added to bucket (${rp.added.length})</h4>
@@ -761,6 +910,8 @@ function mergeInto(dupPid, targetPid) {
   const m = report.members.get(dup.p.tag);
   target.p.tag = dup.p.tag;
   if (m?.th) target.p.th = m.th;
+  if (m) target.p.at = m.clan;
+  target.p.league = m?.league || dup.p.league || target.p.league;
   if (target.col !== "bucket") target.p.joined = m?.clan === target.col;
   players(dup.col).splice(players(dup.col).indexOf(dup.p), 1);
   report.notFound = report.notFound.filter((pid) => pid !== target.p.id);
@@ -804,7 +955,6 @@ function parseImport(text) {
 
 $("importBtn").addEventListener("click", () => {
   openSheet("Import players", BUCKET.color, `<div class="imp">
-    <p>One player per line: Town Hall, then name. For example <b>19 | Hikoki</b>. Everyone goes into the bucket with no league.</p>
     <textarea id="impText" spellcheck="false" placeholder="19 | Hikoki&#10;18 | haris"></textarea>
     <label class="chk"><input type="checkbox" id="impFresh"><span><b>Start fresh</b>: delete every player in all four clans and the bucket first. CWL leagues and War Generals stay.</span></label>
     <div class="err" id="impErr"></div>
@@ -827,7 +977,7 @@ $("importBtn").addEventListener("click", () => {
     for (const p of ok) {
       if (existing.has(norm(p.name))) { skipped.push(p.name); continue; }
       existing.add(norm(p.name));
-      state.bucket.push({ id: newId(), name: p.name, th: p.th, league: "" });
+      state.bucket.push({ id: newId(), name: p.name, th: p.th, league: 0 });
       added++;
     }
     const notes = [];
@@ -835,12 +985,44 @@ $("importBtn").addEventListener("click", () => {
     if (bad.length) notes.push(`${bad.length} line${bad.length > 1 ? "s" : ""} couldn't be read`);
     message = { text: `${added} added to the bucket${notes.length ? ` (${notes.join(", ")})` : ""}. Press Save to keep.`, kind: bad.length ? "warn" : "" };
     if (bad.length) console.warn("Couldn't read:", bad);
-    current = "bucket"; filter = "";
+    current = "bucket"; filter = fTh = fAt = "";
     closeSheet();
     render();
   });
 });
 const countAll = () => COLS.reduce((n, c) => n + players(c.id).length, 0);
+
+// ---------- copy for Discord ----------
+const EMOJI = { avengers: "🟣", mini: "🔵", avengers2: "🟡", camp: "🔴" };
+const dcName = (s) => s.trim().replace(/([\\*_~`|>#\[\]()])/g, "\\$1").replace(/@/g, "@\u200b").replace(/</g, "<\u200b");
+function discordMessages() {
+  const blocks = CLANS.map((c) => {
+    const clan = state.clans[c.id], byTh = new Map();
+    for (const p of sortPlayers(clan.players)) byTh.set(p.th, [...(byTh.get(p.th) || []), dcName(p.name)]);
+    return `${EMOJI[c.id]} **${c.name}** · ${clan.cwl} · ${clan.players.length}` + (clan.general ? `\n👑 ${dcName(clan.general)}` : "") +
+      [...byTh].map(([th, names]) => `\n**TH${th}** ${names.join(", ")}`).join("");
+  });
+  blocks.push(`🔎 ${location.origin}`);
+  // Discord allows 2,000 characters a message, so long rosters become two or more
+  const out = [];
+  for (const b of blocks) {
+    if (out.length && out[out.length - 1].length + b.length + 2 <= 1900) out[out.length - 1] += "\n\n" + b;
+    else out.push(b);
+  }
+  return out;
+}
+$("discordBtn").addEventListener("click", () => {
+  if (dirty()) { if (selecting) setSelecting(false); message = { text: "Save first", kind: "warn" }; return updateBar(); }
+  const msgs = discordMessages();
+  openSheet("Discord", CLANS[1].color, `<div class="dc">${msgs.map((m, i) => `<textarea readonly aria-label="Message ${i + 1}">${esc(m)}</textarea>
+    <button class="btn" type="button" data-copy="${i}">Copy${msgs.length > 1 ? ` ${i + 1}/${msgs.length}` : ""}</button>`).join("")}</div>`, null);
+  $("sheetBody").querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const i = Number(b.dataset.copy);
+    try { await navigator.clipboard.writeText(msgs[i]); }
+    catch { b.previousElementSibling.select(); document.execCommand("copy"); }
+    b.textContent = "Copied ✓";
+  }));
+});
 
 // ---------- bottom sheet ----------
 function openSheet(title, color, html, onPick) {
@@ -877,7 +1059,7 @@ $("save").addEventListener("click", async () => {
   if (!r.ok) { message = { text: r.data.error || "Couldn't save. Check your connection.", kind: "bad" }; return updateBar(); }
   state = r.data;
   prepare();
-  savedJSON = snapshot();
+  savedJSON = last = snapshot();
   message = { text: "Saved and live", kind: "ok" };
   render();
   setTimeout(() => { if (message?.kind === "ok") { message = null; updateBar(); } }, 3000);
