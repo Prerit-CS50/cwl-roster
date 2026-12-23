@@ -512,7 +512,7 @@ const closeSheet = () => { $("sheetHost").innerHTML = ""; };
 $("sheetHost").addEventListener("click", (e) => { if (e.target.closest("[data-close]") || e.target.classList.contains("sheet-bg")) closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
-// a player's profile: attack rating, army, base maxed % (empty = worked out from heroes) and scenery (everything else comes from the game)
+// a player's profile: attack rating, army and scenery (everything else comes from the game)
 let editing = null;
 const armyPic = (id) => (id ? `/assets/army/${id}.webp` : "/assets/ui/attack.webp");
 function edit(pid) {
@@ -520,7 +520,6 @@ function edit(pid) {
   const { p } = find(pid);
   sheet(esc(shownName(p)), `<div class="ed">
     <div class="ed-row" title="Attack rating"><img src="/assets/ui/sword.webp" alt=""><div class="ed-rate" id="edRate" role="group" aria-label="Attack rating"></div></div>
-    <div class="ed-row" title="Base maxed %"><img src="/assets/ui/shield.webp" alt=""><input class="field" id="edMaxed" type="number" inputmode="numeric" min="1" max="100" placeholder="Base maxed %" aria-label="Base maxed %" value="${p.maxed || ""}"></div>
     <div class="ed-row" title="Army"><img id="edPic" src="${armyPic(p.army)}" alt=""><select class="field" id="edArmy" aria-label="Army"><option value="">Army</option>${ARMIES.map(([id, n]) => `<option value="${id}" ${p.army === id ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
     <div><input class="field" id="edQ" type="search" placeholder="Scenery" aria-label="Search sceneries"></div>
     <div class="sc" id="edScenes">${SCENES.map(([id, n]) => `<button type="button" data-scene="${id}" aria-pressed="${(p.scene || CLASSIC) === id}"><img src="${sceneUrl(id, true)}" alt="" loading="lazy" width="320" height="160">${esc(n)}</button>`).join("")}</div>`);
@@ -546,7 +545,6 @@ $("sheetHost").addEventListener("click", (e) => {
   }
 });
 $("sheetHost").addEventListener("change", (e) => { if (e.target.id === "edArmy") { set("army", e.target.value); $("edPic").src = armyPic(e.target.value); }
-  if (e.target.id === "edMaxed") { const n = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0))); e.target.value = n || ""; set("maxed", n); }
 });
 $("sheetHost").addEventListener("input", (e) => {
   if (e.target.id !== "edQ") return;

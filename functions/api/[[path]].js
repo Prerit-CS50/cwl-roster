@@ -13,8 +13,6 @@
 //   GET  /api/player   anyone — one rostered player's profile (?tag=)
 //   GET  /api/live     anyone — the current CWL war of each clan (empty outside CWL)
 
-import { heroPercent } from "../../lib/heroes.js";
-
 const CLAN_IDS = ["avengers", "mini", "avengers2", "camp"];
 const DEFAULT_CWL = { avengers: "Master II", mini: "Master II", avengers2: "Master III", camp: "Gold II" };
 const DEFAULT_TAG = { avengers: "#2PC2292CP", mini: "#2J8VVVV9Y", avengers2: "#29VJ9JGYC", camp: "#2CC9LUJU9" };
@@ -32,7 +30,6 @@ const cleanLeague = (v) => { const n = OLD_LEAGUES[v] ?? Number(v || 0); return 
 const tierOf = (m) => { const n = (Number((m?.leagueTier || m?.league)?.id) || 0) - 105000000; return n >= 1 && n <= 36 ? n : 0; };
 // Set by admins for each player's profile (the armies are listed in public/common.js)
 const cleanRating = (v) => { const n = Math.round(Number(v) * 2) / 2; return n >= 0.5 && n <= 5 ? n : 0; };
-const cleanPercent = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 100 ? n : 0; };
 const cleanKey = (v) => (/^[a-z0-9_]{1,24}$/.test(String(v || "")) ? String(v) : "");
 const MAX_IN_CLAN = 50;
 const MAX_IN_BUCKET = 400;
@@ -98,7 +95,7 @@ function cleanPlayers(list, max, where, seenIds, inClan) {
     const tag = cleanTag(p?.tag);
     const at = CLAN_IDS.includes(p?.at) ? p.at : ""; // the in-game clan they were in at the last Sync
     players.push({ id: pid, name, th, league, joined: inClan && p.joined === true, ...(tag ? { tag } : {}), ...(at ? { at } : {}) });
-    const extra = { rating: cleanRating(p?.rating), army: cleanKey(p?.army), scene: cleanKey(p?.scene), maxed: cleanPercent(p?.maxed) };
+    const extra = { rating: cleanRating(p?.rating), army: cleanKey(p?.army), scene: cleanKey(p?.scene) };
     for (const [k, v] of Object.entries(extra)) if (v) players[players.length - 1][k] = v;
   }
   return [players, null];
@@ -190,21 +187,21 @@ async function warStats(tag) {
 }
 
 // Ranked battles against this player's base, from this week's and last week's lobby and the recent battle log.
-// Returns [stars, percent, attacker's Town Hall or 0] for each, newest first.
+// Returns how many there were (n) and how many the base kept below three stars (held).
 async function rankedDefenses(env, p) {
   const tag = encodeURIComponent(p.tag);
   const group = (g, season) => (g && Number(season) ? coc(env, `/leaguegroup/${encodeURIComponent(g)}/${season}?playerTag=${tag}`, 600) : { ok: false });
   const [now, before, log] = await Promise.all([
     group(p.currentLeagueGroupTag, p.currentLeagueSeasonId), group(p.previousLeagueGroupTag, p.previousLeagueSeasonId), coc(env, `/players/${tag}/battlelog`, 600)]);
   const all = [];
-  const add = (at, who, d, th) => {
+  const add = (at, who, d) => {
     if (!at || all.some((x) => x.who === who && Math.abs(x.at - at) < 900_000)) return; // the same battle can be in both places
-    all.push({ at, who, d: [Number(d.stars) || 0, Math.round(Number(d.destructionPercentage) || 0), Number(th) || 0] });
+    all.push({ at, who, held: Number(d.stars) < 3 });
   };
   for (const e of (log.ok && (Array.isArray(log.data) ? log.data : log.data.items)) || [])
-    if (!e.attack && /ranked|legend/i.test(e.battleType || "")) add(cocTime(e.battleTimestamp), e.opponentPlayerTag, e, e.opponentTownHallLevel);
+    if (!e.attack && /ranked|legend/i.test(e.battleType || "")) add(cocTime(e.battleTimestamp), e.opponentPlayerTag, e);
   for (const g of [now, before]) for (const e of (g.ok && g.data.defenseLogs) || []) add(Date.parse(e.creationTime || "") || cocTime(e.creationTime), e.opponentPlayerTag, e);
-  return all.sort((a, b) => b.at - a.at).map((x) => x.d);
+  return { n: all.length, held: all.filter((x) => x.held).length };
 }
 
 const profiles = new Map(); // tag -> { at, data }, kept for 5 minutes
@@ -214,7 +211,7 @@ const again = async (ask, ok) => { // one more try if the first gets no answer
   await new Promise((r) => setTimeout(r, 400));
   return ask();
 };
-async function profile(env, { tag, th }) {
+async function profile(env, { tag }) {
   const hit = profiles.get(tag);
   if (hit && Date.now() - hit.at < 300_000) return hit.data;
   const [me, war] = await Promise.all([
@@ -223,10 +220,10 @@ async function profile(env, { tag, th }) {
   ]);
   const p = me.ok ? me.data : null;
   const heroes = (p?.heroes || []).filter((h) => h.village === "home");
-  const game = p && { xp: p.expLevel || 0, warStars: p.warStars || 0, heroes: heroes.map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })), heroPct: heroPercent(heroes, p.townHallLevel || th), ranked: await rankedDefenses(env, p).catch(() => []) };
+  const game = p && { xp: p.expLevel || 0, warStars: p.warStars || 0, heroes: heroes.map((h) => ({ name: h.name, level: h.level, max: h.maxLevel })), ranked: await rankedDefenses(env, p).catch(() => null) };
 
   // The last good copy is kept, and fills in whenever the game or the war history doesn't answer
-  const key = "profile2:" + tag;
+  const key = "profile3:" + tag;
   const saved = await env.ROSTER.get(key, "json").catch(() => null);
   const data = { ...(game || saved?.data || {}), war: war || saved?.data?.war || null };
   data.complete = !!(data.heroes && data.war);

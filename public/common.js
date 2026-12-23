@@ -29,14 +29,15 @@ const ARMIES = [["fireball_minions", "Fireball Minions"], ["bowlers", "Bowlers"]
   ["pekka_titans", "P.E.K.K.A Titans"], ["root_riders", "Root Riders"], ["yeti_smash", "Yeti Smash"], ["others", "Others"]];
 const armyName = (id) => ARMIES.find((a) => a[0] === id)?.[1] || "";
 
-// Defense rating, from Town Hall and how maxed the base is (percent):
-//   TH19: 70% or more = 5 stars, 50% = 4.5, 30% = 4 …
-//   TH18: 100% = 4.5. TH17: 100% = 4. Half a star less for each lower Town Hall, and for every 20% below that.
-const TOP_TH = 19;
-function defenseRating(th, pct) {
-  const down = Math.max(0, TOP_TH - th), full = down ? 100 : 70;
-  const steps = down + Math.ceil(Math.max(0, full - pct) / 20); // half stars lost
-  return pct ? Math.max(0.5, 5 - steps / 2) : 0;
+// Defense rating: a rough guide to base strength, from ranked. Rivals in a ranked lobby are in the same league,
+// so the league sets the stars, and how the base held there moves it half a star at most.
+//   Legend I and II = 5, Legend III = 4.5, Electro = 4, Dragon = 3.5, then half a star less for each league below.
+//   Worldwide, a base stops a 3-star about half the time. 70% or more is strong (+0.5), under 40% is weak (-0.5).
+function defenseRating(league, ranked) {
+  if (!league) return 0;
+  const base = league >= 35 ? 5 : league === 34 ? 4.5 : 4 - (10 - Math.floor((league - 1) / 3)) / 2;
+  const held = ranked?.n >= 8 ? ranked.held / ranked.n : 0.5; // too few battles: league only
+  return Math.min(5, Math.max(1, base + (held >= 0.7 ? 0.5 : held < 0.4 ? -0.5 : 0)));
 }
 
 // Sceneries: everyone has Classic until an admin picks another
