@@ -8,8 +8,8 @@
 //   POST /api/login    checks the admin password
 //   GET  /api/admin    admin only — rosters plus the bucket
 //   PUT  /api/roster   admin only — saves everything
-//   GET  /api/sync     admin only — live member lists of the 4 in-game clans
-//   POST /api/players  admin only — Town Hall and league for up to 40 player tags
+//   GET  /api/sync     admin only — live member lists and CWL leagues of the 4 in-game clans
+//   POST /api/players  admin only — name, Town Hall and league for up to 40 player tags
 //   GET  /api/live     anyone — the current CWL war of each clan (empty outside CWL)
 
 const CLAN_IDS = ["avengers", "mini", "avengers2", "camp"];
@@ -19,9 +19,8 @@ const DEFAULT_TAG = { avengers: "#2PC2292CP", mini: "#2J8VVVV9Y", avengers2: "#2
 const COC_API_DEFAULT = "https://cocproxy.royaleapi.dev/v1";
 const TAG_RE = /^#[0-9A-Z]{3,15}$/;
 const cleanTag = (t) => { const s = String(t ?? "").trim().toUpperCase().replace(/^([^#])/, "#$1"); return TAG_RE.test(s) ? s : ""; };
-const CWL = ["Champion I", "Champion II", "Champion III", "Master I", "Master II", "Master III",
-  "Crystal I", "Crystal II", "Crystal III", "Gold I", "Gold II", "Gold III",
-  "Silver I", "Silver II", "Silver III", "Bronze I", "Bronze II", "Bronze III"];
+const CWL_RE = /^[A-Z][a-z]+ I{1,3}$/; // "Master II"
+const cwlName = (c) => { const n = String(c?.warLeague?.name || "").replace(" League", ""); return CWL_RE.test(n) ? n : ""; };
 // Player leagues are stored as a tier number: 1 = Skeleton 1 … 33 = Electro 33, 34-36 = Legend III-I, 0 = none.
 // Older saves used a name; each maps to the first tier of that league until the next Sync.
 const OLD_LEAGUES = { skeleton: 1, barbarian: 4, archer: 7, wizard: 10, valkyrie: 13, witch: 16, golem: 19, pekka: 22,
@@ -42,9 +41,8 @@ async function readRoster(env) {
   r.clans ||= {};
   for (const id of CLAN_IDS) {
     const c = (r.clans[id] ||= {});
-    if (!CWL.includes(c.cwl)) c.cwl = DEFAULT_CWL[id];
+    if (!CWL_RE.test(c.cwl)) c.cwl = DEFAULT_CWL[id];
     if (typeof c.general !== "string") c.general = "";
-    c.order = c.order === "custom" ? "custom" : "auto";
     if (typeof c.tag !== "string") c.tag = DEFAULT_TAG[id];
     if (!Array.isArray(c.players)) c.players = [];
   }
@@ -104,11 +102,11 @@ function clean(body) {
   for (const id of CLAN_IDS) {
     const c = body.clans[id];
     if (!c) return [null, `Missing clan ${id}.`];
-    if (!CWL.includes(c.cwl)) return [null, `Unknown CWL league for ${id}.`];
+    if (!CWL_RE.test(c.cwl)) return [null, `Unknown CWL league for ${id}.`];
     const [players, err] = cleanPlayers(c.players, MAX_IN_CLAN, id, seenIds, true);
     if (err) return [null, err];
     const general = String(c.general ?? "").trim().slice(0, 30);
-    out.clans[id] = { cwl: c.cwl, general, order: c.order === "custom" ? "custom" : "auto", tag: cleanTag(c.tag), players };
+    out.clans[id] = { cwl: c.cwl, general, tag: cleanTag(c.tag), players };
   }
   const [bucket, err] = cleanPlayers(body.bucket ?? [], MAX_IN_BUCKET, "the bucket", seenIds, false);
   if (err) return [null, err];
@@ -222,9 +220,13 @@ export async function onRequest({ request, env, params }) {
     if (denied) return denied;
     if (!env.COC_API_TOKEN) return fail(500, "COC_API_TOKEN isn't set in Cloudflare yet.");
     const roster = await readRoster(env);
-    const results = await Promise.all(CLAN_IDS.map((id) => fetchMembers(env, roster.clans[id].tag)));
+    const tags = CLAN_IDS.map((id) => roster.clans[id].tag);
+    const [results, info] = await Promise.all([
+      Promise.all(tags.map((t) => fetchMembers(env, t))),
+      Promise.all(tags.map((t) => (t ? coc(env, `/clans/${encodeURIComponent(t)}`) : { ok: false }))),
+    ]);
     const clans = {};
-    CLAN_IDS.forEach((id, i) => (clans[id] = { tag: roster.clans[id].tag, ...results[i] }));
+    CLAN_IDS.forEach((id, i) => (clans[id] = { tag: tags[i], cwl: info[i].ok ? cwlName(info[i].data) : "", ...results[i] }));
     return json({ clans });
   }
 
@@ -238,7 +240,7 @@ export async function onRequest({ request, env, params }) {
     const tags = [...new Set((Array.isArray(body.tags) ? body.tags : []).map(cleanTag).filter(Boolean))].slice(0, 40);
     const got = await Promise.all(tags.map((t) => coc(env, `/players/${encodeURIComponent(t)}`, 300)));
     const players = {};
-    tags.forEach((t, i) => { if (got[i].ok) players[t] = { th: got[i].data.townHallLevel || null, league: tierOf(got[i].data) }; });
+    tags.forEach((t, i) => { if (got[i].ok) players[t] = { name: got[i].data.name || "", th: got[i].data.townHallLevel || null, league: tierOf(got[i].data) }; });
     return json({ players });
   }
 

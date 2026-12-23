@@ -19,968 +19,514 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-  :root { --c-bucket: var(--text2); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .field { width: 100%; height: 48px; padding: 0 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; }
-  .btn { height: 48px; padding: 0 20px; border-radius: 8px; border: 0; font-weight: 500; background: var(--text); color: var(--bg); }
+  .btn { height: 40px; padding: 0 20px; border-radius: 8px; border: 0; font-weight: 500; background: var(--text); color: var(--bg); }
   .btn:active { transform: scale(.98); }
   .btn:disabled { background: var(--raised); color: var(--mute); cursor: default; }
-  .btn.danger { background: #dc2626; color: #fff; }
-  .err { color: var(--bad); min-height: 20px; margin-top: 8px; }
-  #login form { display: grid; gap: 8px; }
-  #login label { font-weight: 500; }
+  .field { width: 100%; height: 48px; padding: 0 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; }
+  .err { color: var(--bad); min-height: 20px; }
+  .spacer { flex: 1; }
+  #login { max-width: 400px; margin: 48px auto; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  #login form { display: grid; gap: 12px; }
+  #login label, .sheet label { font-weight: 500; }
 
-  .tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
-  .tools button { height: 56px; padding: 0; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 8px; border: 0; background: none; font-size: 12px; line-height: 16px; }
-  .tools button:hover:not(:disabled) { background: var(--raised); }
-  .tools button:disabled { color: var(--mute); opacity: .5; cursor: default; }
-  .tools button.on, .tools button.on:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+  /* ---------- top bar ---------- */
+  .top { gap: 4px; flex-wrap: wrap; }
+  .top h1 { white-space: nowrap; }
+  .tools { display: flex; gap: 4px; }
+  .tool { height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: none; font-weight: 500; }
+  .tool:hover:not(:disabled) { background: var(--raised); }
+  .tool:disabled { opacity: .4; cursor: default; }
+  .tool .i { color: var(--text2); }
+  .tool.busy .i { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .msg { color: var(--text2); }
+  .msg.bad { color: var(--bad); } .msg.ok { color: var(--good); }
 
-  /* tabs (phone): 4 clan cards + bucket */
-  .clans .clan.bucket { grid-column: 1 / -1; flex-direction: row; align-items: center; }
-  .crest-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--text2); }
-  .count.over { color: var(--warn); } .count.full { color: var(--good); }
+  /* ---------- panels ---------- */
+  .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--card); transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .panel ul { list-style: none; margin: 0; padding: 4px; min-height: 0; }
+  .num { font-size: 20px; line-height: 24px; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 14px; color: var(--mute); }
+  .num.full { color: var(--good); } .num.over { color: var(--warn); }
 
-  /* a column = one clan or the bucket */
-  .cols { display: block; }
-  .col-head { display: grid; gap: 8px; margin-bottom: 12px; }
-  .col-title { display: flex; align-items: center; gap: 8px; height: 40px; }
-  .col-title .crest { width: 40px; height: 40px; }
-  .col-title h2 { margin: 0; font-size: 20px; line-height: 24px; color: var(--ctext); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ctl select, .gen select, .filter, .tag-in { height: 40px; padding: 0 8px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
-  .tag-in { width: 120px; font-variant-numeric: tabular-nums; }
-  .gen { display: flex; align-items: center; gap: 8px; }
-  .gen label { display: inline-flex; align-items: center; gap: 8px; color: var(--text2); white-space: nowrap; }
-  .gen select { flex: 1; }
-  .seg { display: inline-flex; padding: 4px; height: 40px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
-  .seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: none; color: var(--text2); }
-  .seg button.on { background: var(--raised); color: var(--text); font-weight: 500; }
-  .hint { font-size: 12px; color: var(--mute); }
-  .filters { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
-  .filters .filter { width: 100%; }
-  .filters select { max-width: 104px; }
-  .filters select.on { border-color: var(--text); }
-  .picking .filters { flex-basis: 100%; }
+  .pool-top { display: grid; gap: 12px; padding: 12px; border-bottom: 1px solid var(--line); }
+  .pool-t { display: flex; align-items: center; gap: 8px; height: 40px; }
+  .pool-t h2 { margin: 0; font-size: 20px; line-height: 24px; }
+  .target { display: inline-flex; align-items: center; gap: 8px; color: var(--ctext); font-weight: 500; }
+  .target img { width: 28px; height: 28px; object-fit: contain; }
+  .pool .search { margin: 0; }
+  .pool .search input { height: 40px; background: var(--bg); }
+  .pool .search > .i { top: 11px; }
+  .pool .search .clear { top: 0; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip { height: 32px; min-width: 40px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--text2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chip:hover { background: var(--raised); }
+  .chip.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .chip img { width: 20px; height: 20px; object-fit: contain; }
+  .chips i { width: 1px; margin: 4px; background: var(--line); }
+  .pool ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); align-content: start; }
 
-  .row.edit { gap: 4px; padding: 0 4px; }
-  .row.edit.hide { display: none; }
-  .pick { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 8px; border: 0; background: none; padding: 0; }
-  .pick:hover, .stat:hover, .more:hover { background: var(--raised); }
-  .name-in { flex: 1; min-width: 0; height: 40px; padding: 0 8px; border-radius: 8px; background: transparent; border: 1px solid transparent; font-weight: 500; font-size: 16px; }
-  .name-in:hover { border-color: var(--line); }
-  .name-in:focus { background: var(--bg); border-color: var(--line2); }
-  .name-in.bad { border-color: var(--bad); }
-  .more { flex: none; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--text2); border-radius: 8px; }
-  .handle { flex: none; width: 24px; height: 48px; display: grid; place-items: center; color: var(--mute); cursor: grab; touch-action: none; }
-  .handle:active { cursor: grabbing; color: var(--text); }
-  .stat { flex: none; width: 24px; height: 48px; display: grid; place-items: center; border: 0; background: none; padding: 0; border-radius: 8px; }
-  .at { flex: none; width: 24px; height: 24px; object-fit: contain; }
-  .add { width: 100%; margin-top: 8px; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px dashed var(--line2); background: none; color: var(--text2); font-weight: 500; }
-  .add:hover { color: var(--text); background: var(--card); }
-  #editor { padding-bottom: 96px; }
+  /* one player */
+  .p { position: relative; display: flex; align-items: center; height: 40px; border-radius: 8px; }
+  .p:hover { background: var(--raised); }
+  .p .ic { width: 32px; height: 32px; object-fit: contain; flex: none; }
+  .p .lg-none { transform: scale(.7); }
+  .go { flex: 1; min-width: 0; height: 40px; padding: 0 8px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: none; text-align: left; }
+  .go .nm { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .at { flex: none; width: 20px; height: 20px; object-fit: contain; }
+  .add-i { position: absolute; right: 12px; width: 24px; height: 24px; display: none; place-items: center; border-radius: 8px; background: var(--c); color: var(--bg); pointer-events: none; }
+  .act { flex: none; width: 32px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--mute); }
+  .act:hover { color: var(--text); }
+  .act .crown { width: 18px; height: 18px; color: inherit; }
+  .act.on { color: var(--ctext); }
+  .p.new { animation: flash 1.2s var(--ease); }
+  .p.lifted { opacity: .4; }
+  .none { padding: 24px 12px; text-align: center; color: var(--mute); }
 
-  /* picking several players at once */
-  .row.pickable { gap: 12px; cursor: pointer; padding: 0 12px; user-select: none; -webkit-user-select: none; }
-  .row.pickable.sel { background: var(--raised); }
-  .tick { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--line2); display: grid; place-items: center; }
-  .sel .tick { background: var(--text); border-color: var(--text); color: var(--bg); }
-  .tick .i { width: 16px; height: 16px; stroke-width: 2.5; opacity: 0; } .sel .tick .i { opacity: 1; }
-  .all { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); font-weight: 500; }
+  /* clan panel */
+  .c-top { width: 100%; padding: 12px; display: flex; align-items: center; gap: 12px; border: 0; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; background: none; text-align: left; }
+  .c-top .crest { width: 44px; height: 44px; }
+  .c-top .t { flex: 1; min-width: 0; }
+  .c-top .n { display: block; font-size: 16px; line-height: 20px; color: var(--ctext); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-top .cwl { font-size: 12px; } .c-top .cwl img { width: 20px; height: 20px; }
+  .panel.drop { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--card)); }
 
-  /* phone drag-to-reorder */
-  .list.sorting { overflow: visible; }
-  .list.sorting .row { transition: transform .15s var(--ease); user-select: none; -webkit-user-select: none; }
-  .list.sorting .row.dragging { transition: none; position: relative; z-index: 3; background: var(--raised); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+  .sheet-bg { position: fixed; inset: 0; z-index: 10; display: grid; align-items: end; justify-items: center; background: rgba(0, 0, 0, .6); }
+  .sheet { width: 100%; max-width: 520px; max-height: 85dvh; overflow: auto; display: grid; gap: 12px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--card); border: 1px solid var(--line); animation: rise .25s var(--ease); }
+  .sheet-t { display: flex; align-items: center; justify-content: space-between; }
+  .sheet h3 { margin: 0; font-size: 20px; line-height: 24px; }
+  .sheet textarea { width: 100%; height: 200px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; line-height: 24px; resize: vertical; }
+  .sheet textarea.short { height: 96px; }
 
-  /* desktop drag between columns */
-  .row.lifted { opacity: .35; }
-  .row.ins-before { box-shadow: inset 0 2px 0 var(--text); }
-  .list.ins-end { box-shadow: inset 0 -2px 0 var(--text); }
-  .col.drop-on .list { border-color: var(--text); }
+  /* ---------- phone: clan buttons on top, one list at a time ---------- */
+  @media (max-width: 1099px) {
+    .top h1 { flex: 1; } .top .spacer { display: none; }
+    .tools { order: 5; width: 100%; justify-content: space-between; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+    .tool { flex: 1; height: 48px; padding: 0; flex-direction: column; justify-content: center; gap: 4px; font-size: 12px; line-height: 16px; }
+    .bar { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 -16px; padding: 8px 16px 12px; background: var(--bg); }
+    .bar button { min-width: 0; height: 72px; padding: 0; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+    .bar button.glow { border-color: var(--c); }
+    .bar img { width: 36px; height: 36px; object-fit: contain; }
+    .bar .num { font-size: 14px; line-height: 16px; } .bar .num small { font-size: 12px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+    .seg button { height: 40px; min-width: 0; border: 0; border-radius: 8px; background: none; color: var(--text2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .seg button.on { background: var(--raised); color: var(--text); }
+    .pool-t, .c-top { display: none; }
+    #clans .panel:not(.sel) { display: none; }
+    [data-tab="pool"] #clans, [data-tab="clan"] .pool { display: none; }
+    .p, .go, .act { height: 48px; } .act { width: 40px; }
+    #editor { padding-bottom: 88px; }
+    .save { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+    .save .btn { height: 48px; }
+    .panel, .panel.glow { box-shadow: none; border-color: var(--line); }
+  }
 
-  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); z-index: 5; }
-  .savebar .in { max-width: 528px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
-  .savebar .msg { flex: 1; min-width: 0; color: var(--text2); }
-  .savebar .msg.warn { color: var(--warn); } .savebar .msg.bad { color: var(--bad); } .savebar .msg.ok { color: var(--good); }
-  .movebar .in { gap: 4px; }
-  .movebar .n { min-width: 32px; text-align: center; font-size: 24px; }
-  .to { flex: 1; min-width: 0; height: 56px; display: grid; justify-items: center; align-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); font-size: 12px; line-height: 16px; padding: 0; font-variant-numeric: tabular-nums; }
-  .to:hover:not(:disabled) { border-color: var(--line2); }
-  .to img { width: 28px; height: 28px; object-fit: contain; } .to .i { width: 28px; height: 28px; padding: 4px; }
-  .to:disabled { opacity: .4; cursor: default; }
-  .movebar .x { flex: none; width: 40px; height: 56px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--text2); }
-
-  .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); opacity: 0; pointer-events: none; transition: opacity .2s var(--ease); z-index: 10; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-width: 560px; margin: 0 auto; max-height: 85dvh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0;
-    padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform .3s var(--ease), visibility .3s; }
-  .sheet.open { transform: none; visibility: visible; } .sheet-bg.open { opacity: 1; pointer-events: auto; }
-  .sheet .grab { width: 40px; height: 4px; border-radius: 8px; background: var(--line2); margin: 0 auto 12px; }
-  .sheet h3 { margin: 0 0 16px; font-size: 20px; line-height: 24px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
-  .opt { display: grid; justify-items: center; gap: 4px; padding: 8px 0; border-radius: 8px; border: 1px solid transparent; background: none; font-size: 12px; line-height: 16px; color: var(--text2); }
-  .opt:hover { background: var(--raised); }
-  .opt .ic, .opt .lg-none { width: 48px; height: 48px; object-fit: contain; }
-  .opt.on { border-color: var(--line2); background: var(--raised); color: var(--text); }
-  .menu { display: grid; gap: 4px; }
-  .menu button { height: 48px; border-radius: 8px; border: 0; background: none; text-align: left; padding: 0 12px; font-size: 16px; display: flex; align-items: center; gap: 12px; }
-  .menu button:hover { background: var(--raised); }
-  .menu .mdot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-  .menu .danger { color: var(--bad); }
-  .sheet textarea { width: 100%; height: 224px; resize: vertical; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; line-height: 24px; }
-  .imp label { display: block; margin-bottom: 8px; font-weight: 500; }
-  .imp label.chk { display: flex; gap: 8px; align-items: center; margin: 12px 0; font-weight: 400; }
-  .imp label.chk input { width: 20px; height: 20px; margin: 0; accent-color: #dc2626; }
-  .imp .btn, .dc .btn, .rep .btn { width: 100%; }
-  .dc .btn { margin: 4px 0 16px; }
-  .rep h4 { margin: 24px 0 8px; font-size: 14px; font-weight: 500; color: var(--text2); }
-  .rep h4:first-child { margin-top: 0; }
-  .rep .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .rep .stat-box b { display: block; font: 400 32px/40px "Lilita One", sans-serif; }
-  .rep .stat-box span { color: var(--text2); }
-  .rep .stat-box.g b { color: var(--good); } .rep .stat-box.r b { color: var(--bad); }
-  .rep .sr { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-  .rep .sr .who { font-weight: 500; } .rep .sr .who .hint { font-weight: 400; margin-left: 8px; }
-  .rep .sr select { height: 40px; border-radius: 8px; padding: 0 8px; background: var(--bg); border: 1px solid var(--line2); }
-  .rep .ok { color: var(--good); }
-  .rep .bad { color: var(--bad); }
-  .rep ul { margin: 0; padding: 0; list-style: none; color: var(--text2); }
-  .rep .btn { margin-top: 16px; }
-
-  /* ---------- desktop: bucket + 4 clans side by side ---------- */
-  @media (min-width: 1200px) {
-    .wrap.admin { max-width: 1680px; padding: 24px 24px 0; }
-    #tabs { display: none; }
-    .tools { display: inline-grid; grid-template-columns: repeat(5, 88px); }
-    .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .col { display: flex; flex-direction: column; max-height: calc(100dvh - 248px); min-height: 0; }
-    .col .list { overflow-y: auto; flex: 0 1 auto; min-height: 56px; }
-    .col .add { flex: none; height: 40px; }
-    .row { flex: none; }
-    .row.edit:not(.pickable) { gap: 0; padding: 0; }
-    .pick { width: 40px; height: 40px; }
-    .pick .ic, .pick .lg-none { width: 32px; height: 32px; }
-    .name-in { font-size: 14px; padding: 0 4px; }
-    .row.edit .more { width: 28px; }
-    .filters { grid-template-columns: 1fr 1fr; } .filters .filter { grid-column: 1 / -1; } .filters select { max-width: none; }
-    .savebar { padding: 12px 24px; }
-    .savebar .in { max-width: 1632px; }
-    #editor { padding-bottom: 0; }
+  /* ---------- desktop: everything on one screen, lists scroll inside ---------- */
+  @media (min-width: 1100px) {
+    .wrap.admin { max-width: none; padding: 12px 24px 24px; }
+    .admin.in { height: 100dvh; display: flex; flex-direction: column; }
+    .admin.in #editor { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(320px, 33vw, 620px) minmax(0, 1fr); gap: 16px; }
+    .top { flex-wrap: nowrap; margin-bottom: 12px; }
+    .top h1 { flex: none; margin-right: 16px; }
+    .save { display: flex; align-items: center; gap: 16px; margin-left: 12px; }
+    .bar, .seg { display: none; }
+    #clans { min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .panel ul { flex: 1; overflow-y: auto; scrollbar-width: thin; }
+    .c-top { cursor: pointer; }
+    .pool .p:hover .add-i { display: grid; }
+    .pool .p:hover .ic:last-of-type { visibility: hidden; }
+    #clans .act { position: absolute; right: 0; width: 28px; opacity: 0; background: var(--raised); border-radius: 0; }
+    #clans .act.gen { right: 28px; }
+    #clans .p:hover .act, #clans .p:focus-within .act { opacity: 1; }
+    #clans .go { cursor: default; }
+    .sheet-bg { align-items: center; } .sheet { border-radius: 20px; }
+  }
+  @media (min-width: 1100px) and (max-width: 1560px) {
+    .c-top { gap: 8px; height: 68px; padding: 8px 12px; } .c-top .crest { width: 36px; height: 36px; }
+    .c-top .n { font-size: 14px; line-height: 16px; white-space: normal; } .c-top .cwl { display: none; }
+    .c-top .num { font-size: 16px; } .c-top .num small { font-size: 12px; }
   }
 </style>
 </head>
 <body>
-<main class="wrap admin">
+<main class="wrap admin" id="app" data-tab="pool">
   <header class="top">
     <h1 class="display">Roster admin</h1>
-    <a class="icon-btn" href="/" target="_blank" rel="noopener" aria-label="View roster" title="View roster"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
+    <div class="tools" id="tools" hidden>
+      <button class="tool" id="syncBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>Sync</button>
+      <button class="tool" id="undoBtn" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+      <button class="tool" id="addBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M19 8v6M22 11h-6"/><circle cx="9" cy="7" r="4"/></svg>Add</button>
+      <button class="tool" id="clearBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Clear</button>
+      <button class="tool" id="discordBtn" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Discord</button>
+    </div>
+    <span class="spacer"></span>
+    <a class="icon-btn" href="/" target="_blank" rel="noopener" aria-label="View roster" title="View roster"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
     <button class="theme-btn" type="button"></button>
+    <div class="save" id="saveBox" hidden><span class="msg" id="msg" role="status"></span><button class="btn" id="save" type="button" disabled>Save</button></div>
   </header>
 
-  <section id="login" class="card" hidden>
+  <section id="login" hidden>
     <form id="loginForm">
       <label for="pw">Password</label>
       <input class="field" id="pw" type="password" autocomplete="current-password" required>
       <button class="btn" type="submit">Unlock</button>
+      <div class="err" id="loginErr" role="alert"></div>
     </form>
-    <div class="err" id="loginErr"></div>
   </section>
 
   <section id="editor" hidden>
-    <div class="tools">
-      <button id="syncBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.700-2.5M21 20v-5.5h-5.5"/></svg>Sync</button>
-      <button id="selBtn" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5.5-6"/></svg>Select</button>
-      <button id="undoBtn" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg>Undo</button>
-      <button id="importBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg>Import</button>
-      <button id="discordBtn" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-2A2.5 2.5 0 0 0 13 4H6a2.5 2.5 0 0 0-2.5 2.5v7A2.5 2.5 0 0 0 6 16h2.5"/></svg>Discord</button>
+    <nav class="bar" id="bar"></nav>
+    <div class="seg" id="seg"></div>
+    <div class="panel pool" id="pool" data-col="bucket">
+      <div class="pool-top">
+        <div class="pool-t" id="poolTitle"></div>
+        <label class="search" id="searchBox">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search bucket">
+          <button class="clear" id="qClear" type="button" aria-label="Clear"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </label>
+        <div class="chips" id="chips"></div>
+      </div>
+      <ul id="poolList"></ul>
     </div>
-    <nav class="clans" id="tabs"></nav>
-    <div class="cols" id="cols"></div>
+    <div id="clans"></div>
   </section>
 </main>
-
-<div class="savebar" id="savebar" hidden>
-  <div class="in"><span class="msg" id="msg">No changes</span><button class="btn" id="save" disabled>Save</button></div>
-</div>
-
-<div class="savebar movebar" id="movebar" hidden><div class="in" id="moveIn"></div></div>
-
-<div class="sheet-bg" id="sheetBg"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><h3 class="display" id="sheetTitle"></h3><div id="sheetBody"></div></div>
+<div id="sheetHost"></div>
 
 <script src="/common.js"></script>
 <script>
+// How it works: one clan is selected (glowing). Clicking a player in the bucket adds them to it.
+// Names, Town Halls, leagues, CWL leagues and "who has joined" all come from the game through Sync.
 const $ = (id) => document.getElementById(id);
-const GRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
-const INBOX = icon("inbox");
-const BUCKET = { id: "bucket", name: "Bucket", color: "var(--c-bucket)" };
-const COLS = [BUCKET, ...CLANS];
+const ids = ["bucket", ...CLANS.map((c) => c.id)];
+const clanOf = (id) => CLANS.find((c) => c.id === id);
+const norm = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
 let password = "";
-let state = null;       // what's on screen: { updated, clans, bucket }
-let savedJSON = "";     // what's on the server
-let current = CLANS[0].id;
-let filter = "", fTh = "", fAt = ""; // bucket search, Town Hall and current-clan filters
-let selecting = false;  // picking several players at once
-const picked = new Set();
-let undos = [], last = "", lastTyping = false; // earlier versions of what's on screen
-let sheetPick = null;
-let message = null;     // { text, kind } shown in the save bar
+let state = null;            // { updated, clans, bucket }
+let savedJSON = "", last = ""; // on the server / on screen before the current change
+let undos = [];
+let current = CLANS[0].id;   // selected clan
+let q = "", fTh = 0, fAt = ""; // bucket filters
+let note = null;             // { text, kind } beside Save
+let fresh = null;            // player just moved, to flash
 
 try { password = sessionStorage.getItem("cwl-admin") || ""; } catch {}
-const colOf = (id) => COLS.find((c) => c.id === id);
 const players = (id) => (id === "bucket" ? state.bucket : state.clans[id].players);
-const isCustom = (id) => id !== "bucket" && state.clans[id].order === "custom";
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 const snapshot = () => JSON.stringify({ clans: state.clans, bucket: state.bucket });
-const dirty = () => state && snapshot() !== savedJSON;
-const norm = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-const desktop = matchMedia("(min-width: 1200px)");
-const findPlayer = (pid) => {
-  for (const c of COLS) { const p = players(c.id).find((x) => x.id === pid); if (p) return { p, col: c.id }; }
-  return null;
-};
+const dirty = () => !!state && snapshot() !== savedJSON;
+const find = (pid) => { for (const id of ids) { const p = players(id).find((x) => x.id === pid); if (p) return { p, id }; } return null; };
 
 async function api(method, path, body) {
-  const r = await fetch("/api/" + path, {
-    method, cache: "no-store",
-    headers: { "content-type": "application/json", "x-admin-password": password },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  let data = {};
-  try { data = await r.json(); } catch {}
-  return { ok: r.ok, status: r.status, data };
+  let r, data = {};
+  try {
+    r = await fetch("/api/" + path, { method, cache: "no-store",
+      headers: { "content-type": "application/json", "x-admin-password": password }, body: body ? JSON.stringify(body) : undefined });
+    data = await r.json();
+  } catch {}
+  return { ok: !!r?.ok, status: r?.status || 0, data };
 }
 
 // ---------- login ----------
 function showLogin(err = "") {
-  $("login").hidden = false; $("editor").hidden = true; $("savebar").hidden = true; $("movebar").hidden = true;
+  $("app").classList.remove("in");
+  $("login").hidden = false;
+  for (const id of ["editor", "tools", "saveBox"]) $(id).hidden = true;
   $("loginErr").textContent = err;
   $("pw").focus();
+}
+function signedOut(r) {
+  if (r.status !== 401) return false;
+  try { sessionStorage.removeItem("cwl-admin"); } catch {}
+  showLogin("Password changed");
+  return true;
 }
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   password = $("pw").value;
-  $("loginErr").textContent = "Checking…";
   const r = await api("POST", "login");
-  if (!r.ok) { password = ""; return showLogin(r.data.error || "Couldn't reach the server."); }
+  if (!r.ok) { password = ""; return showLogin(r.data.error || "Couldn't reach the server"); }
   try { sessionStorage.setItem("cwl-admin", password); } catch {}
   $("pw").value = "";
-  openEditor();
+  open();
 });
-
-async function openEditor() {
+async function open() {
   const r = await api("GET", "admin");
-  if (!r.ok) return showLogin(r.data.error || "Couldn't load the roster.");
+  if (!r.ok) return showLogin(r.data.error || "Couldn't load the roster");
   state = r.data;
-  prepare();
+  tidy();
   savedJSON = last = snapshot();
   undos = [];
-  $("login").hidden = true; $("editor").hidden = false; $("savebar").hidden = false;
+  $("app").classList.add("in");
+  $("login").hidden = true;
+  for (const id of ["editor", "tools", "saveBox"]) $(id).hidden = false;
   render();
 }
-
-// Put players in the order they'll show (bucket and auto clans sorted; custom clans as set)
-function prepare() {
-  state.bucket ||= [];
-  for (const c of CLANS) {
-    const clan = state.clans[c.id];
-    clan.order = clan.order === "custom" ? "custom" : "auto";
-    clan.general ||= "";
-  }
-  for (const c of COLS) sortIfAuto(c.id);
-}
-function sortIfAuto(id) {
-  if (isCustom(id)) return;
-  const list = players(id);
-  list.splice(0, list.length, ...sortPlayers(list));
+// always strongest first: Town Hall, then league, then name
+function tidy() {
+  state.bucket = sortPlayers(state.bucket || []);
+  for (const c of CLANS) { const k = state.clans[c.id]; k.players = sortPlayers(k.players); k.general ||= ""; delete k.order; }
 }
 
-// ---------- rendering ----------
-function countHtml(id) {
+// ---------- drawing ----------
+function num(id) {
   const n = players(id).length;
-  if (id === "bucket") return `<span class="count">${n} player${n === 1 ? "" : "s"}</span>`;
-  const cls = n > ROSTER_SIZE ? "over" : n === ROSTER_SIZE ? "full" : "";
-  return `<span class="count ${cls}">${n}/${ROSTER_SIZE}</span>`;
+  return `<span class="num display ${n === ROSTER_SIZE ? "full" : n > ROSTER_SIZE ? "over" : ""}">${n}<small>/${ROSTER_SIZE}</small></span>`;
 }
-
-function renderTabs() {
-  $("tabs").innerHTML = CLANS.map((c) => `
-    <button class="clan ${c.id === current ? "on" : ""}" style="--c:${c.color}" data-id="${c.id}">
-      ${clanHead(c)}${c.id === current ? CHEVRON : ""}<span class="meta">${cwlBadge(state.clans[c.id].cwl)}${countHtml(c.id)}</span>
-    </button>`).join("") + `
-    <button class="clan bucket ${current === "bucket" ? "on" : ""}" style="--c:${BUCKET.color}" data-id="bucket">
-      <span class="head"><span class="crest-ic">${INBOX}</span><span class="nm display">Bucket</span></span>
-      <span class="meta">${countHtml("bucket")}</span>
-    </button>`;
-}
-
-function generalSelect(id) {
-  const gen = state.clans[id].general || "";
-  const names = [...new Set(players(id).map((p) => p.name.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const missing = gen && !names.some((n) => sameName(n, gen));
-  return `<label for="gen-${id}">${CROWN}War General</label>
-    <select id="gen-${id}" class="gen-sel">
-      <option value="" ${gen ? "" : "selected"}>None</option>
-      ${missing ? `<option value="${esc(gen)}" selected>${esc(gen)} (not in roster)</option>` : ""}
-      ${names.map((n) => `<option value="${esc(n)}" ${sameName(n, gen) ? "selected" : ""}>${esc(n)}</option>`).join("")}
-    </select>`;
-}
-
-const allBtn = (id) => (selecting ? `<button class="all" type="button">${visible(id).length && visible(id).every((p) => picked.has(p.id)) ? "Clear" : "Select all"}</button>` : "");
-const TICK = icon("check");
-const atIcon = (p) => (p.at ? `<img class="at" src="/assets/clans/${p.at}.png" alt="${esc(colOf(p.at).name)}" title="In ${esc(colOf(p.at).name)} now" width="160" height="160">` : "");
-
-function headHtml(id) {
-  const c = colOf(id);
-  if (id === "bucket") {
-    return `<div class="col-title"><span class="crest-ic">${INBOX}</span><h2 class="display">Bucket</h2>${countHtml(id)}</div>
-      <div class="ctl"><div class="filters"><input class="filter" type="search" placeholder="Search" value="${esc(filter)}" aria-label="Search bucket">
-        <select class="f-th ${fTh ? "on" : ""}" aria-label="Town Hall"><option value="">TH</option>${[...new Set([...state.bucket.map((p) => p.th), ...(fTh ? [Number(fTh)] : [])])].sort((a, b) => b - a).map((t) => `<option value="${t}" ${String(t) === fTh ? "selected" : ""}>TH${t}</option>`).join("")}</select>
-        <select class="f-at ${fAt ? "on" : ""}" aria-label="Clan they're in now"><option value="">Clan</option>${CLANS.map((x) => `<option value="${x.id}" ${x.id === fAt ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="none" ${fAt === "none" ? "selected" : ""}>None</option></select></div>
-        ${allBtn(id)}</div>`;
-  }
-  const clan = state.clans[id], custom = isCustom(id);
-  if (selecting) return `<div class="col-title"><img class="crest" src="/assets/clans/${id}.png" alt="" width="160" height="160"><h2 class="display">${esc(c.name)}</h2>${countHtml(id)}</div><div class="ctl">${allBtn(id)}</div>`;
-  return `<div class="col-title"><img class="crest" src="/assets/clans/${id}.png" alt="" width="160" height="160"><h2 class="display">${esc(c.name)}</h2>${countHtml(id)}</div>
-    <div class="ctl">
-      <select class="cwl-sel" aria-label="CWL league">${CWL_LEAGUES.map((l) => `<option ${l === clan.cwl ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <input class="tag-in" value="${esc(clan.tag || "")}" placeholder="#CLANTAG" maxlength="16" spellcheck="false" autocapitalize="characters" aria-label="In-game clan tag" title="In-game clan tag, used by Sync">
-      <div class="seg" role="group" aria-label="Player order"><button data-order="auto" class="${custom ? "" : "on"}">Auto</button><button data-order="custom" class="${custom ? "on" : ""}">Custom</button></div>
-    </div>
-    <div class="gen">${generalSelect(id)}</div>`;
-}
-
-function rowHtml(id, p) {
-  if (selecting) return `<li class="row edit pickable ${picked.has(p.id) ? "sel" : ""}" data-pid="${esc(p.id)}" role="checkbox" tabindex="0" aria-checked="${picked.has(p.id)}">
-    <span class="tick">${TICK}</span>${thIcon(p.th)}<span class="name">${esc(p.name)}</span>${id === "bucket" ? atIcon(p) : statusDot(p)}${leagueIcon(p.league)}</li>`;
-  const desk = desktop.matches;
-  const showHandle = desk || isCustom(id);
-  return `<li class="row edit" data-pid="${esc(p.id)}">
-    ${showHandle ? `<span class="handle" ${desk ? 'draggable="true"' : ""} title="${desk ? "Drag to move" : "Drag to reorder"}">${GRIP}</span>` : ""}
-    ${id === "bucket" ? "" : `<button class="stat" data-act="joined" title="${p.joined ? "In the clan: tap to mark not joined" : "Not in the clan yet: tap to mark joined"}">${statusDot(p)}</button>`}
-    <button class="pick" data-act="th" title="Town Hall">${thIcon(p.th)}</button>
-    <input class="name-in" value="${esc(p.name)}" maxlength="30" placeholder="" aria-label="Player name">
-    ${id === "bucket" ? atIcon(p) : ""}
-    <button class="pick" data-act="league" title="League">${leagueIcon(p.league)}</button>
-    <button class="more" data-act="more" aria-label="More">${icon("more")}</button>
-  </li>`;
-}
-
-function listHtml(id) {
-  const list = players(id);
-  if (!list.length) return `<li class="empty">${id === "bucket" ? "Empty" : "No players yet"}</li>`;
-  return list.map((p) => rowHtml(id, p)).join("");
-}
-
-function colHtml(id) {
-  const c = colOf(id);
-  return `<section class="col" data-col="${id}" style="--c:${c.color}">
-    <div class="col-head">${headHtml(id)}</div>
-    <ul class="list" data-list="${id}">${listHtml(id)}</ul>
-    ${selecting ? "" : `<button class="add" type="button">${icon("plus")}Add player</button>`}
-  </section>`;
-}
+const crest = (id, cls = "crest") => `<img class="${cls}" src="/assets/clans/${id}.png" alt="" width="160" height="160">`;
+// searching looks through the whole bucket; the filters apply when not searching
+const shown = () => state.bucket.filter((p) => (q ? norm(p.name).includes(q) : (!fTh || p.th === fTh) && (!fAt || (p.at || "none") === fAt)));
 
 function render() {
-  for (const c of COLS) sortIfAuto(c.id);
-  const ids = desktop.matches ? COLS.map((c) => c.id) : [current];
-  // keep each column's scroll position on desktop
-  const scrolls = {};
-  document.querySelectorAll(".col .list").forEach((l) => (scrolls[l.dataset.list] = l.scrollTop));
-  renderTabs();
-  $("cols").innerHTML = ids.map(colHtml).join("");
-  document.querySelectorAll(".col .list").forEach((l) => { if (scrolls[l.dataset.list]) l.scrollTop = scrolls[l.dataset.list]; });
-  applyFilter();
-  markNames();
-  renderMoveBar();
-}
-desktop.addEventListener("change", () => state && render());
+  tidy();
+  const now = snapshot();
+  if (now !== last) { undos.push(last); if (undos.length > 80) undos.shift(); last = now; }
+  const scroll = {};
+  document.querySelectorAll("#editor ul").forEach((u) => (scroll[u.id] = u.scrollTop));
+  const sel = clanOf(current);
+  $("editor").style.setProperty("--c", sel.color);
 
-// bucket players that match the filters (clans aren't filtered)
-function visible(id) {
-  if (id !== "bucket") return players(id);
-  const q = norm(filter);
-  return state.bucket.filter((p) => (!q || norm(p.name).includes(q)) && (!fTh || p.th === Number(fTh)) && (!fAt || (p.at || "none") === fAt));
-}
-function applyFilter() {
-  const list = document.querySelector('.list[data-list="bucket"]');
-  if (!list) return;
-  const show = new Set(visible("bucket").map((p) => p.id));
-  list.querySelectorAll(".row.edit").forEach((row) => row.classList.toggle("hide", !show.has(row.dataset.pid)));
+  $("bar").innerHTML = CLANS.map((c) => `<button type="button" data-clan="${c.id}" class="${c.id === current ? "glow" : ""}" style="--c:${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.id === current}">${crest(c.id)}${num(c.id)}</button>`).join("");
+  const tab = $("app").dataset.tab;
+  $("seg").innerHTML = `<button type="button" data-tab="pool" class="${tab === "pool" ? "on" : ""}">Bucket · ${state.bucket.length}</button><button type="button" data-tab="clan" class="${tab === "clan" ? "on" : ""}">${esc(sel.name)} · ${players(current).length}/${ROSTER_SIZE}</button>`;
+
+  $("poolTitle").innerHTML = `<h2 class="display">Bucket</h2><span class="num display"><small>${state.bucket.length}</small></span><span class="spacer"></span><span class="target" style="--c:${sel.color}">Add to ${crest(current, "")}</span>`;
+  drawPool();
+
+  $("clans").innerHTML = CLANS.map((c) => {
+    const on = c.id === current, k = state.clans[c.id];
+    return `<section class="panel ${on ? "sel glow" : ""}" data-col="${c.id}" style="--c:${c.color}">
+      <button class="c-top" type="button" data-clan="${c.id}" aria-pressed="${on}">${crest(c.id)}<span class="t"><span class="n display">${esc(c.name)}</span>${cwlBadge(k.cwl)}</span>${num(c.id)}</button>
+      <ul id="ul-${c.id}">${k.players.map((p) => {
+        const gen = isGeneral(k, p), n = esc(shownName(p));
+        return `<li class="p ${p.id === fresh ? "new" : ""}" data-pid="${esc(p.id)}" draggable="true"><span class="go">${statusDot(p)}${thIcon(p.th)}<span class="nm">${n}</span>${gen ? CROWN : ""}${leagueIcon(p.league)}</span>
+          <button class="act gen ${gen ? "on" : ""}" type="button" data-act="general" aria-pressed="${gen}" aria-label="War General: ${n}" title="War General">${CROWN}</button>
+          <button class="act" type="button" data-act="out" aria-label="Back to bucket: ${n}" title="Back to bucket">${icon("x")}</button></li>`;
+      }).join("") || `<li class="none">Empty</li>`}</ul>
+    </section>`;
+  }).join("");
+  document.querySelectorAll("#editor ul").forEach((u) => { if (scroll[u.id]) u.scrollTop = scroll[u.id]; });
+  fresh = null;
+  drawSave();
 }
 
-// ---------- picking several players at once ----------
-function renderMoveBar() {
-  $("selBtn").classList.toggle("on", selecting);
-  $("cols").classList.toggle("picking", selecting);
-  $("movebar").hidden = !selecting;
-  $("savebar").hidden = selecting;
-  if (!selecting) return;
-  const n = picked.size;
-  $("moveIn").innerHTML = `<b class="n display">${n}</b>` + [...CLANS, BUCKET].map((c) =>
-    `<button class="to" data-to="${c.id}" style="--c:${c.color}" ${n ? "" : "disabled"} aria-label="Move to ${esc(c.name)}" title="Move to ${esc(c.name)}">${c.id === "bucket" ? INBOX : `<img src="/assets/clans/${c.id}.png" alt="">`}${players(c.id).length}${c.id === "bucket" ? "" : `/${ROSTER_SIZE}`}</button>`).join("") +
-    `<button class="x" id="selDone" type="button" aria-label="Done">${icon("x")}</button>`;
+function drawPool() {
+  const ths = [...new Set(state.bucket.map((p) => p.th))].sort((a, b) => b - a);
+  const ats = [...CLANS.map((c) => c.id).filter((id) => state.bucket.some((p) => p.at === id)), ...(state.bucket.some((p) => !p.at) ? ["none"] : [])];
+  if (fTh && !ths.includes(fTh)) fTh = 0;
+  if (fAt && !ats.includes(fAt)) fAt = "";
+  $("chips").innerHTML = ths.map((t) => `<button class="chip ${t === fTh ? "on" : ""}" type="button" data-th="${t}" aria-pressed="${t === fTh}">TH${t}</button>`).join("") +
+    (ats.length > 1 ? "<i></i>" + ats.map((id) => { const n = id === "none" ? "Not in our clans" : `In ${clanOf(id).name} now`; return `<button class="chip ${id === fAt ? "on" : ""}" type="button" data-at="${id}" aria-pressed="${id === fAt}" aria-label="${n}" title="${n}">${id === "none" ? "Other" : crest(id, "")}</button>`; }).join("") : "");
+  $("poolList").innerHTML = shown().map((p) => {
+    const n = esc(shownName(p));
+    return `<li class="p ${p.id === fresh ? "new" : ""}" data-pid="${esc(p.id)}" draggable="true"><button class="go" type="button" data-act="in" aria-label="Add ${n}">${thIcon(p.th)}<span class="nm">${n}</span>${p.at ? `<img class="at" src="/assets/clans/${p.at}.png" alt="" title="In ${esc(clanOf(p.at).name)} now" width="160" height="160">` : ""}${leagueIcon(p.league)}</button>
+      ${p.at ? "" : `<button class="act" type="button" data-act="remove" aria-label="Remove ${n}" title="Remove">${icon("x")}</button>`}<span class="add-i"${p.at ? "" : ' style="right:44px"'}>${icon("plus")}</span></li>`;
+  }).join("") || `<li class="none">${state.bucket.length ? "No match" : "Empty"}</li>`;
 }
-function setSelecting(on) { selecting = on; picked.clear(); render(); }
-function togglePick(row) {
-  const pid = row.dataset.pid;
-  picked.has(pid) ? picked.delete(pid) : picked.add(pid);
-  row.classList.toggle("sel", picked.has(pid));
-  row.setAttribute("aria-checked", picked.has(pid));
-  renderMoveBar();
+
+function drawSave() {
+  const d = dirty();
+  $("save").disabled = !d;
+  $("undoBtn").disabled = !undos.length;
+  $("clearBtn").disabled = !CLANS.some((c) => players(c.id).length);
+  $("msg").textContent = note ? note.text : d ? "Not saved" : "Saved";
+  $("msg").className = "msg " + (note?.kind || "");
 }
-$("selBtn").addEventListener("click", () => setSelecting(!selecting));
-$("moveIn").addEventListener("click", (e) => {
-  if (e.target.closest("#selDone")) return setSelecting(false);
-  const to = e.target.closest("[data-to]")?.dataset.to;
-  if (!to || !picked.size) return;
-  for (const pid of picked) if (findPlayer(pid)?.col !== to) movePlayer(pid, to);
-  picked.clear();
+const say = (text, kind = "") => { note = { text, kind }; drawSave(); };
+
+// ---------- moving players ----------
+function move(pid, to) {
+  const f = find(pid);
+  if (!f || f.id === to) return;
+  players(f.id).splice(players(f.id).indexOf(f.p), 1);
+  if (f.id !== "bucket" && isGeneral(state.clans[f.id], f.p)) state.clans[f.id].general = "";
+  f.p.joined = to !== "bucket" && f.p.at === to; // green when they're already in that clan in the game
+  players(to).push(f.p);
+  fresh = pid; note = null;
+}
+$("editor").addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab && tab !== $("app")) { $("app").dataset.tab = tab.dataset.tab; return render(); }
+  const th = e.target.closest("[data-th]"), at = e.target.closest("[data-at]");
+  if (th) { fTh = fTh === Number(th.dataset.th) ? 0 : Number(th.dataset.th); return drawPool(); }
+  if (at) { fAt = fAt === at.dataset.at ? "" : at.dataset.at; return drawPool(); }
+  const act = e.target.closest("[data-act]")?.dataset.act, pid = e.target.closest(".p")?.dataset.pid;
+  if (act) {
+    const f = find(pid);
+    if (act === "in") move(pid, current);
+    if (act === "out") move(pid, "bucket");
+    if (act === "remove") { state.bucket.splice(state.bucket.indexOf(f.p), 1); note = null; }
+    if (act === "general") { const k = state.clans[f.id]; k.general = isGeneral(k, f.p) ? "" : f.p.name; note = null; }
+    return render();
+  }
+  const clan = e.target.closest("[data-clan]")?.dataset.clan || e.target.closest("#clans .panel")?.dataset.col;
+  if (clan && clan !== current) { current = clan; render(); }
+});
+$("q").addEventListener("input", () => { q = norm($("q").value); $("searchBox").classList.toggle("has-text", !!q); drawPool(); });
+$("q").addEventListener("keydown", (e) => { // Enter adds the player when only one is left
+  if (e.key !== "Enter" || !q) return;
+  const hits = shown();
+  if (hits.length === 1) { move(hits[0].id, current); clearSearch(); render(); }
+});
+const clearSearch = () => { $("q").value = q = ""; $("searchBox").classList.remove("has-text"); };
+$("qClear").addEventListener("click", (e) => { e.preventDefault(); clearSearch(); drawPool(); $("q").focus(); });
+
+// drag between any two lists (desktop)
+let drag = null;
+const unmark = () => document.querySelectorAll(".drop").forEach((x) => x.classList.remove("drop"));
+$("editor").addEventListener("dragstart", (e) => {
+  const li = e.target.closest?.(".p");
+  if (!li) return;
+  drag = li.dataset.pid;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", drag);
+  requestAnimationFrame(() => li.classList.add("lifted"));
+});
+$("editor").addEventListener("dragover", (e) => {
+  const col = drag && e.target.closest("[data-col]");
+  if (!col) return;
+  e.preventDefault();
+  if (!col.classList.contains("drop")) { unmark(); col.classList.add("drop"); }
+});
+$("editor").addEventListener("drop", (e) => {
+  const col = drag && e.target.closest("[data-col]");
+  if (!col) return;
+  e.preventDefault();
+  move(drag, col.dataset.col);
   render();
 });
+$("editor").addEventListener("dragend", () => { drag = null; unmark(); document.querySelectorAll(".lifted").forEach((x) => x.classList.remove("lifted")); });
 
-// ---------- undo ----------
-function track(typing = false) {
-  const now = snapshot();
-  if (now === last) return;
-  if (!(typing && lastTyping)) { undos.push(last); if (undos.length > 60) undos.shift(); }
-  last = now; lastTyping = typing;
-}
+// ---------- undo + clear ----------
 function undo() {
   if (!undos.length) return;
-  last = undos.pop(); lastTyping = false;
+  last = undos.pop();
   Object.assign(state, JSON.parse(last));
-  for (const pid of [...picked]) if (!findPlayer(pid)) picked.delete(pid);
-  message = null;
+  note = null;
   render();
 }
 $("undoBtn").addEventListener("click", undo);
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && state && !$("editor").hidden && !e.target.closest("input, textarea")) { e.preventDefault(); undo(); }
 });
-
-function dupNames() {
-  const seen = new Map();
-  for (const c of COLS) for (const p of players(c.id)) {
-    const k = norm(p.name);
-    if (k) seen.set(k, (seen.get(k) || 0) + 1);
-  }
-  return new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
-}
-
-function markNames(typing) {
-  track(typing);
-  const dups = dupNames();
-  document.querySelectorAll(".row.edit").forEach((row) => {
-    const found = findPlayer(row.dataset.pid);
-    if (!found) return;
-    const { p } = found;
-    const input = row.querySelector(".name-in");
-    if (!input) return;
-    const isDup = dups.has(norm(p.name));
-    input.classList.toggle("bad", isDup || (message?.kind === "bad" && !p.name.trim()));
-    input.title = isDup ? "This name is in the roster more than once" : "";
-  });
-  updateBar();
-}
-
-function updateBar() {
-  track();
-  $("undoBtn").disabled = !undos.length;
-  const d = dirty();
-  $("save").disabled = !d;
-  const dups = dupNames().size;
-  let text = d ? "Unsaved changes" : "All saved", kind = d ? "" : "ok";
-  if (dups) { text = `${dups} name${dups > 1 ? "s are" : " is"} listed twice`; kind = "warn"; }
-  if (message) { text = message.text; kind = message.kind; }
-  $("msg").textContent = text;
-  $("msg").className = "msg " + kind;
-}
-
-// ---------- editing ----------
-$("tabs").addEventListener("click", (e) => {
-  const b = e.target.closest(".clan");
-  if (!b) return;
-  current = b.dataset.id;
+$("clearBtn").addEventListener("click", () => {
+  for (const c of CLANS) for (const p of [...players(c.id)]) move(p.id, "bucket");
+  fresh = null;
+  say("All back in the bucket");
   render();
-});
-
-const colIdOf = (el) => el.closest(".col")?.dataset.col;
-
-$("cols").addEventListener("input", (e) => {
-  const id = colIdOf(e.target);
-  if (e.target.classList.contains("filter")) { filter = e.target.value; applyFilter(); return; }
-  if (!e.target.classList.contains("name-in")) return;
-  const p = players(id).find((x) => x.id === e.target.closest(".row").dataset.pid);
-  const wasGeneral = id !== "bucket" && isGeneral(state.clans[id], p);
-  p.name = e.target.value;
-  if (wasGeneral && p.name.trim()) state.clans[id].general = p.name.trim(); // renaming the general keeps them general
-  message = null;
-  markNames(true);
-});
-
-$("cols").addEventListener("change", (e) => {
-  const id = colIdOf(e.target);
-  if (e.target.classList.contains("name-in")) {
-    if (id !== "bucket") e.target.closest(".col").querySelector(".gen").innerHTML = generalSelect(id);
-    return;
-  }
-  if (e.target.classList.contains("f-th")) { fTh = e.target.value; return render(); }
-  if (e.target.classList.contains("f-at")) { fAt = e.target.value; return render(); }
-  if (e.target.classList.contains("tag-in")) { state.clans[id].tag = e.target.value.trim().toUpperCase(); e.target.value = state.clans[id].tag; message = null; updateBar(); }
-  if (e.target.classList.contains("cwl-sel")) { state.clans[id].cwl = e.target.value; message = null; renderTabs(); updateBar(); }
-  if (e.target.classList.contains("gen-sel")) { state.clans[id].general = e.target.value; message = null; updateBar(); }
-});
-
-$("cols").addEventListener("keydown", (e) => {
-  const row = e.target.closest(".pickable");
-  if (row && (e.key === " " || e.key === "Enter")) { e.preventDefault(); togglePick(row); }
-});
-$("cols").addEventListener("click", (e) => {
-  const id = colIdOf(e.target);
-  if (!id) return;
-
-  if (selecting) {
-    if (e.target.closest(".all")) {
-      const vis = visible(id), clear = vis.every((p) => picked.has(p.id));
-      vis.forEach((p) => (clear ? picked.delete(p.id) : picked.add(p.id)));
-      return render();
-    }
-    const row = e.target.closest(".pickable");
-    return row && togglePick(row);
-  }
-
-  const ord = e.target.closest("[data-order]");
-  if (ord) {
-    const clan = state.clans[id];
-    if (ord.dataset.order === clan.order) return;
-    clan.players = sortPlayers(clan.players); // custom starts from the auto order; auto re-sorts
-    clan.order = ord.dataset.order;
-    message = null;
-    return render();
-  }
-
-  if (e.target.closest(".add")) {
-    const p = { id: newId(), name: "", th: 19, league: 0 };
-    players(id).push(p);
-    if (id === "bucket") { filter = fTh = fAt = ""; }
-    message = null;
-    render();
-    const input = document.querySelector(`.row[data-pid="${p.id}"] .name-in`);
-    input?.scrollIntoView({ block: "center", behavior: "smooth" });
-    input?.focus({ preventScroll: true });
-    return;
-  }
-
-  const b = e.target.closest("[data-act]");
-  if (!b) return;
-  const list = players(id);
-  const p = list.find((x) => x.id === b.closest(".row").dataset.pid);
-  if (b.dataset.act === "joined") {
-    p.joined = !p.joined;
-    message = null;
-    return render();
-  }
-  if (b.dataset.act === "th") {
-    openSheet(`Town Hall · ${p.name || "player"}`, colOf(id).color, `<div class="grid">${TOWNHALLS.map((t) =>
-      `<button class="opt ${t === p.th ? "on" : ""}" data-v="${t}">${thIcon(t)}TH${t}</button>`).join("")}</div>`,
-      (v) => { p.th = Number(v); });
-  }
-  if (b.dataset.act === "league") {
-    openSheet(`League · ${p.name || "player"}`, colOf(id).color, `<div class="grid">
-      <button class="opt ${!p.league ? "on" : ""}" data-v="">${leagueIcon("")}None</button>
-      ${LEAGUES.slice().reverse().map((l) => `<button class="opt ${l.id === p.league ? "on" : ""}" data-v="${l.id}">${leagueIcon(l.id)}${esc(l.name)}</button>`).join("")}</div>`,
-      (v) => { p.league = Number(v); });
-  }
-  if (b.dataset.act === "more") {
-    const i = list.indexOf(p);
-    const reorder = isCustom(id) ? `
-      ${i > 0 ? `<button data-v="up">Move up</button>` : ""}
-      ${i < list.length - 1 ? `<button data-v="down">Move down</button>` : ""}` : "";
-    const targets = COLS.filter((x) => x.id !== id).map((x) => {
-      const n = players(x.id).length;
-      const extra = x.id === "bucket" ? "" : ` <span class="hint">${n}/${ROSTER_SIZE}</span>`;
-      return `<button data-v="move:${x.id}" style="--c:${x.color}"><span class="mdot"></span>${x.id === "bucket" ? "Back to bucket" : `Move to ${esc(x.name)}`}${extra}</button>`;
-    }).join("");
-    openSheet(p.name || "Player", colOf(id).color, `<div class="menu">${reorder}${targets}
-      <button data-v="remove" class="danger">Remove completely</button></div>`,
-      (v) => {
-        const at = list.indexOf(p);
-        if (v === "up") { list.splice(at, 1); list.splice(at - 1, 0, p); }
-        else if (v === "down") { list.splice(at, 1); list.splice(at + 1, 0, p); }
-        else if (v.startsWith("move:")) movePlayer(p.id, v.slice(5));
-        else if (v === "remove") list.splice(at, 1);
-      });
-  }
-});
-
-// Move a player to another column. index: position in a custom-order clan (default: end)
-function movePlayer(pid, to, index) {
-  const found = findPlayer(pid);
-  if (!found) return;
-  const from = players(found.col);
-  const at = from.indexOf(found.p);
-  from.splice(at, 1);
-  const dest = players(to);
-  if (to === found.col && index > at) index--; // same list: account for the removed row
-  if (index == null || index > dest.length) index = dest.length;
-  if (to !== found.col) found.p.joined = to !== "bucket" && found.p.at === to; // green only if they were in that clan at the last Sync
-  dest.splice(index, 0, found.p);
-  message = null;
-}
-
-// ---------- phone: drag to reorder (custom order only) ----------
-let drag = null;
-$("cols").addEventListener("pointerdown", (e) => {
-  const handle = e.target.closest(".handle");
-  if (!handle || desktop.matches) return;
-  e.preventDefault();
-  const listEl = handle.closest(".list");
-  const row = handle.closest(".row");
-  const rows = [...listEl.querySelectorAll(".row.edit")];
-  const tops = rows.map((r) => { const b = r.getBoundingClientRect(); return { mid: b.top + scrollY + b.height / 2, h: b.height }; });
-  const from = rows.indexOf(row);
-  drag = { listEl, id: colIdOf(row), row, rows, tops, from, to: from, startY: e.pageY, pointer: e.pointerId };
-  handle.setPointerCapture(e.pointerId);
-  row.classList.add("dragging");
-  listEl.classList.add("sorting");
-});
-$("cols").addEventListener("pointermove", (e) => {
-  if (!drag || e.pointerId !== drag.pointer) return;
-  const { row, rows, tops, from } = drag;
-  const dy = e.pageY - drag.startY;
-  row.style.transform = `translateY(${dy}px)`;
-  const centre = tops[from].mid + dy;
-  let to = from;
-  while (to > 0 && centre < tops[to - 1].mid) to--;
-  while (to < rows.length - 1 && centre > tops[to + 1].mid) to++;
-  drag.to = to;
-  const h = tops[from].h;
-  rows.forEach((r, i) => {
-    if (r === row) return;
-    const shift = from < to && i > from && i <= to ? -h : to < from && i >= to && i < from ? h : 0;
-    r.style.transform = shift ? `translateY(${shift}px)` : "";
-  });
-  if (e.clientY < 70) scrollBy(0, -10);
-  else if (e.clientY > innerHeight - 120) scrollBy(0, 10);
-});
-function endDrag(e) {
-  if (!drag || (e && e.pointerId !== drag.pointer)) return;
-  const { from, to, rows, row, listEl, id } = drag;
-  drag = null;
-  rows.forEach((r) => (r.style.transform = ""));
-  row.classList.remove("dragging");
-  listEl.classList.remove("sorting");
-  if (from !== to) {
-    const list = players(id);
-    const [p] = list.splice(from, 1);
-    list.splice(to, 0, p);
-    message = null;
-    render();
-  }
-}
-$("cols").addEventListener("pointerup", endDrag);
-$("cols").addEventListener("pointercancel", endDrag);
-
-// ---------- desktop: drag players between the bucket and clans ----------
-let dnd = null;
-function clearMarks() {
-  document.querySelectorAll(".ins-before").forEach((el) => el.classList.remove("ins-before"));
-  document.querySelectorAll(".ins-end").forEach((el) => el.classList.remove("ins-end"));
-  document.querySelectorAll(".drop-on").forEach((el) => el.classList.remove("drop-on"));
-}
-// where in a list the pointer is: the row to insert before, or null for the end
-function dropSpot(listEl, y) {
-  const rows = [...listEl.querySelectorAll(".row.edit:not(.hide):not(.lifted)")];
-  return rows.find((r) => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; }) || null;
-}
-$("cols").addEventListener("dragstart", (e) => {
-  const handle = e.target.closest?.(".handle");
-  if (!handle) return;
-  const row = handle.closest(".row");
-  dnd = { pid: row.dataset.pid, from: colIdOf(row) };
-  e.dataTransfer.effectAllowed = "move";
-  e.dataTransfer.setData("text/plain", dnd.pid);
-  e.dataTransfer.setDragImage(row, 20, 20);
-  requestAnimationFrame(() => row.classList.add("lifted"));
-});
-$("cols").addEventListener("dragover", (e) => {
-  if (!dnd) return;
-  const col = e.target.closest(".col");
-  if (!col) return;
-  e.preventDefault();
-  e.dataTransfer.dropEffect = "move";
-  clearMarks();
-  col.classList.add("drop-on");
-  const id = col.dataset.col;
-  // only custom-order clans care where you drop; everywhere else it gets sorted
-  if (!isCustom(id)) return;
-  const listEl = col.querySelector(".list");
-  const before = dropSpot(listEl, e.clientY);
-  if (before) before.classList.add("ins-before"); else listEl.classList.add("ins-end");
-});
-$("cols").addEventListener("drop", (e) => {
-  if (!dnd) return;
-  const col = e.target.closest(".col");
-  if (!col) return;
-  e.preventDefault();
-  const to = col.dataset.col;
-  let index;
-  if (isCustom(to)) {
-    const before = dropSpot(col.querySelector(".list"), e.clientY);
-    index = before ? players(to).findIndex((p) => p.id === before.dataset.pid) : players(to).length;
-  }
-  const { pid, from } = dnd;
-  dnd = null;
-  clearMarks();
-  if (from === to && !isCustom(to)) return render();
-  movePlayer(pid, to, index);
-  render();
-  document.querySelector(`.row[data-pid="${pid}"]`)?.scrollIntoView({ block: "nearest" });
-});
-$("cols").addEventListener("dragend", () => {
-  dnd = null;
-  clearMarks();
-  document.querySelectorAll(".lifted").forEach((el) => el.classList.remove("lifted"));
 });
 
 // ---------- sync with the game ----------
-// Reads the live member lists of the 4 in-game clans, links roster players to their game accounts (by tag,
-// or by exact name the first time), sets the green/red dots, updates Town Halls, and puts new members in the bucket.
-let report = null;
 $("syncBtn").addEventListener("click", async () => {
-  const saved = JSON.parse(savedJSON).clans;
-  if (CLANS.some((c) => (state.clans[c.id].tag || "") !== (saved[c.id].tag || ""))) {
-    message = { text: "Save clan tags first", kind: "warn" };
-    return updateBar();
-  }
-  $("syncBtn").disabled = true;
-  message = { text: "Reading clans from the game…", kind: "" }; updateBar();
+  $("syncBtn").disabled = true; $("syncBtn").classList.add("busy");
+  say("Syncing");
   const r = await api("GET", "sync");
-  $("syncBtn").disabled = false;
-  if (r.status === 401) { try { sessionStorage.removeItem("cwl-admin"); } catch {} message = null; return showLogin("Password changed. Enter it again."); }
-  if (!r.ok) { message = { text: r.data.error || "Sync failed. Check your connection.", kind: "bad" }; return updateBar(); }
-  report = applySync(r.data.clans);
-  await fillFromProfiles(report);
-  message = { text: "Synced, not saved", kind: "" };
+  const done = () => { $("syncBtn").disabled = false; $("syncBtn").classList.remove("busy"); };
+  if (!r.ok) { done(); return signedOut(r) || say(r.data.error || "Couldn't sync", "bad"); }
+  const { added, failed } = applySync(r.data.clans);
+  await profiles();
+  done();
+  if (failed.length) say(`Couldn't read ${failed.join(", ")}`, "bad");
+  else say(added ? `${added} new player${added > 1 ? "s" : ""}` : "Up to date", "ok");
   render();
-  showReport();
 });
 
+// what the game says replaces what we have
+function update(p, m, id) {
+  if (m.name && m.name !== p.name) {
+    if (id !== "bucket" && isGeneral(state.clans[id], p)) state.clans[id].general = m.name.trim().slice(0, 30);
+    p.name = m.name.trim().slice(0, 30);
+  }
+  if (m.th) p.th = m.th;
+  if (m.league) p.league = m.league;
+}
 function applySync(game) {
-  const members = new Map(); // tag -> member + which of our clans it's in
-  const errors = [];
+  const members = new Map(), failed = [];
   for (const c of CLANS) {
     const g = game[c.id];
-    if (g?.ok) for (const m of g.members) members.set(m.tag, { ...m, clan: c.id });
-    else errors.push({ clan: c.name, error: g?.error || "Unknown error" });
+    if (g?.cwl) state.clans[c.id].cwl = g.cwl;
+    if (g?.ok) for (const m of g.members) members.set(m.tag, { ...m, name: m.name.trim() || m.tag, clan: c.id });
+    else failed.push(c.name);
   }
-  const all = COLS.flatMap((c) => players(c.id).map((p) => ({ p, col: c.id })));
-  const byTag = new Map(all.filter((x) => x.p.tag).map((x) => [x.p.tag, x]));
-
-  // 1. first-time link by exact name, only when the name is unique on both sides
-  let linked = 0;
-  const rosterNames = new Map();
-  for (const x of all) if (!x.p.tag) rosterNames.set(norm(x.p.name), (rosterNames.get(norm(x.p.name)) || 0) + 1);
-  const gameNames = new Map();
-  for (const m of members.values()) if (!byTag.has(m.tag)) gameNames.set(norm(m.name), [...(gameNames.get(norm(m.name)) || []), m]);
-  for (const x of all) {
-    if (x.p.tag) continue;
-    const k = norm(x.p.name), cands = gameNames.get(k) || [];
-    if (cands.length === 1 && rosterNames.get(k) === 1) { x.p.tag = cands[0].tag; byTag.set(x.p.tag, x); linked++; }
+  const all = ids.flatMap((id) => players(id).map((p) => ({ p, id })));
+  // players saved without a tag: link them when exactly one member has that name
+  const known = new Set(all.map((x) => x.p.tag).filter(Boolean));
+  for (const { p } of all) if (!p.tag) {
+    const hits = [...members.values()].filter((m) => !known.has(m.tag) && norm(m.name) === norm(p.name));
+    if (hits.length === 1) { p.tag = hits[0].tag; known.add(p.tag); }
   }
-
-  // 2. Town Hall upgrades, leagues, and which clan each player is in now
-  const thUp = [];
-  let leagues = 0;
-  for (const x of all) {
-    const m = x.p.tag && members.get(x.p.tag);
-    if (m?.league && m.league !== x.p.league) { x.p.league = m.league; leagues++; }
-    if (m) x.p.at = m.clan; else if (!errors.length) delete x.p.at;
-    if (m?.th && m.th !== x.p.th) { thUp.push(`${x.p.name}: TH${x.p.th} → TH${m.th}`); x.p.th = m.th; }
+  for (const { p, id } of all) {
+    const m = p.tag && members.get(p.tag);
+    if (m) { update(p, m, id); p.at = m.clan; }
+    else if (!failed.length) delete p.at;
+    if (id !== "bucket" && (m || !failed.length)) p.joined = p.at === id;
   }
-
-  // 3. dots: green if the player is in the in-game clan they're rostered for (skip clans that couldn't be read)
-  for (const c of CLANS) {
-    if (!game[c.id]?.ok) continue;
-    for (const p of players(c.id)) p.joined = !!(p.tag && members.get(p.tag)?.clan === c.id);
+  let added = 0;
+  for (const m of members.values()) if (!known.has(m.tag)) {
+    state.bucket.push({ id: newId(), name: m.name.slice(0, 30), th: m.th || 1, league: m.league || 0, joined: false, tag: m.tag, at: m.clan });
+    added++;
   }
-
-  // 4. members we don't know yet go into the bucket
-  const added = [];
-  for (const m of members.values()) {
-    if (byTag.has(m.tag)) continue;
-    const p = { id: newId(), name: m.name.slice(0, 30), th: m.th || 19, league: m.league || 0, tag: m.tag, at: m.clan };
-    state.bucket.push(p);
-    added.push({ pid: p.id, name: m.name, th: m.th, xp: m.xp, tag: m.tag, clan: CLANS.find((c) => c.id === m.clan).name, linkedTo: null });
-  }
-
-  // roster players not found in any of the 4 clans (left, renamed, or name used twice)
-  const notFound = all.filter((x) => !(x.p.tag && members.has(x.p.tag))).map((x) => x.p.id);
-  return { members, errors, linked, thUp, leagues, added, notFound };
+  return { added, failed };
 }
-
-// Players outside the 4 clans, or whose league wasn't in the member list: look up their own profiles
-async function fillFromProfiles(rp) {
-  const need = COLS.flatMap((c) => players(c.id)).filter((p) => p.tag && (!p.league || !rp.members.has(p.tag)));
+// players outside our clans, or with no league yet: read their own profiles
+async function profiles() {
+  const need = ids.flatMap((id) => players(id).map((p) => ({ p, id }))).filter(({ p }) => p.tag && (!p.league || !p.at));
   for (let i = 0; i < need.length; i += 40) {
     const batch = need.slice(i, i + 40);
-    const r = await api("POST", "players", { tags: batch.map((p) => p.tag) });
+    const r = await api("POST", "players", { tags: batch.map((x) => x.p.tag) });
     if (!r.ok) return;
-    for (const p of batch) {
-      const m = r.data.players?.[p.tag];
-      if (m?.league && m.league !== p.league) { p.league = m.league; rp.leagues++; }
-      if (m?.th && m.th !== p.th) { rp.thUp.push(`${p.name}: TH${p.th} → TH${m.th}`); p.th = m.th; }
+    for (const { p, id } of batch) if (r.data.players[p.tag]) update(p, r.data.players[p.tag], id);
+  }
+}
+
+// ---------- panels ----------
+function sheet(title, html) {
+  $("sheetHost").innerHTML = `<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><div class="sheet-t"><h3 class="display">${title}</h3><button class="icon-btn" type="button" data-close aria-label="Close">${icon("x")}</button></div>${html}</div></div>`;
+}
+const closeSheet = () => { $("sheetHost").innerHTML = ""; };
+$("sheetHost").addEventListener("click", (e) => { if (e.target.closest("[data-close]") || e.target.classList.contains("sheet-bg")) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+// add players who aren't in our clans, by tag
+$("addBtn").addEventListener("click", () => {
+  sheet("Add players", `<label for="tags">Player tags</label><textarea class="short" id="tags" spellcheck="false" autocapitalize="characters"></textarea><div class="err" id="addErr" role="alert"></div><button class="btn" id="addGo" type="button">Add</button>`);
+  $("tags").focus();
+  $("addGo").addEventListener("click", async () => {
+    const tags = [...new Set(($("tags").value.toUpperCase().match(/#?[0289PYLQGRJCUVO]{4,15}(?![0-9A-Z])/g) || []).map((t) => "#" + t.replace("#", "").replace(/O/g, "0")))];
+    const have = new Set(ids.flatMap((id) => players(id).map((p) => p.tag)));
+    const want = tags.filter((t) => !have.has(t));
+    if (!want.length) { $("addErr").textContent = tags.length ? "Already here" : "No tag found"; return; }
+    $("addGo").disabled = true;
+    const got = {};
+    for (let i = 0; i < want.length; i += 40) {
+      const r = await api("POST", "players", { tags: want.slice(i, i + 40) });
+      if (!r.ok) { if (signedOut(r)) return closeSheet(); $("addErr").textContent = r.data.error || "Couldn't reach the game"; $("addGo").disabled = false; return; }
+      Object.assign(got, r.data.players);
     }
-  }
-}
-
-const greenCount = () => CLANS.reduce((n, c) => n + players(c.id).filter((p) => p.joined).length, 0);
-const rosteredCount = () => CLANS.reduce((n, c) => n + players(c.id).length, 0);
-
-function showReport() {
-  const rp = report;
-  const nf = rp.notFound.map((pid) => findPlayer(pid)).filter(Boolean);
-  const candOptions = (th) => nf.slice().sort((a, b) => (Math.abs(a.p.th - th) - Math.abs(b.p.th - th)) || a.p.name.localeCompare(b.p.name))
-    .map(({ p, col }) => `<option value="${esc(p.id)}">${esc(p.name)} · TH${p.th} · ${esc(colOf(col).name)}</option>`).join("");
-  const green = greenCount(), total = rosteredCount();
-  let h = `<div class="rep">`;
-  if (rp.errors.length) h += `<h4>Couldn't read</h4>${rp.errors.map((e) => `<div class="bad">${esc(e.clan)}: ${esc(e.error)}</div>`).join("")}`;
-  h += `<h4>Roster</h4><div class="stats">
-      <div class="stat-box g"><b>${green}</b><span>in their clan</span></div>
-      <div class="stat-box r"><b>${total - green}</b><span>not joined yet</span></div>
-      <div class="stat-box"><b>${rp.leagues}</b><span>leagues updated</span></div></div>`;
-  if (rp.thUp.length) h += `<h4>Town Hall updated (${rp.thUp.length})</h4><ul>${rp.thUp.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-  if (rp.added.length) {
-    h += `<h4>New in the clans, added to bucket (${rp.added.length})</h4>`;
-    h += rp.added.map((a) => `<div class="sr ${a.linkedTo ? "done" : ""}">
-        <div class="who">${esc(a.name)}<span class="hint">TH${a.th ?? "?"} · XP ${a.xp ?? "?"} · in ${esc(a.clan)} · ${esc(a.tag)}</span></div>
-        ${a.linkedTo ? `<div class="ok">Linked to ${esc(a.linkedTo)}</div>`
-          : `<select data-link="${esc(a.pid)}"><option value="">New player: keep in bucket</option>${candOptions(a.th || 19)}</select>`}
-      </div>`).join("");
-  }
-  if (nf.length) {
-    // game accounts sitting in the bucket that a missing player could actually be (renamed, alt names…)
-    const claimable = state.bucket.filter((p) => p.tag && rp.members.has(p.tag));
-    const claimOptions = (self) => claimable.filter((c) => c.id !== self.id)
-      .sort((a, b) => (Math.abs(a.th - self.th) - Math.abs(b.th - self.th)) || a.name.localeCompare(b.name))
-      .map((c) => `<option value="${esc(c.id)}">${esc(c.name)} · TH${c.th} · ${esc(c.tag)}</option>`).join("");
-    h += `<h4>Not in any of the 4 clans (${nf.length})</h4>`;
-    h += nf.map(({ p, col }) => {
-      const opts = claimOptions(p);
-      return `<div class="sr"><div class="who">${esc(p.name)}<span class="hint">TH${p.th} · ${esc(colOf(col).name)}</span></div>
-        ${opts ? `<select data-claim="${esc(p.id)}"><option value="">Not in the game clans</option>${opts}</select>` : ""}</div>`;
-    }).join("");
-  }
-  h += `<button class="btn" id="repDone" type="button">Done</button></div>`;
-  openSheet("Sync results", CLANS[0].color, h, null);
-  $("repDone").addEventListener("click", closeSheet);
-}
-
-// "this game account is actually <existing player>": move the link onto the existing player and drop the duplicate
-function mergeInto(dupPid, targetPid) {
-  const dup = findPlayer(dupPid), target = findPlayer(targetPid);
-  if (!dup || !target || !dup.p.tag) return null;
-  const m = report.members.get(dup.p.tag);
-  target.p.tag = dup.p.tag;
-  if (m?.th) target.p.th = m.th;
-  if (m) target.p.at = m.clan;
-  target.p.league = m?.league || dup.p.league || target.p.league;
-  if (target.col !== "bucket") target.p.joined = m?.clan === target.col;
-  players(dup.col).splice(players(dup.col).indexOf(dup.p), 1);
-  report.notFound = report.notFound.filter((pid) => pid !== target.p.id);
-  const a = report.added.find((x) => x.pid === dupPid);
-  if (a) a.linkedTo = target.p.name;
-  return target.p;
-}
-$("sheetBody").addEventListener("change", (e) => {
-  const sel = e.target.closest("select[data-link], select[data-claim]");
-  if (!sel || !report || !sel.value) return;
-  if (sel.dataset.link) mergeInto(sel.dataset.link, sel.value);
-  else mergeInto(sel.value, sel.dataset.claim);
-  render();
-  const top = $("sheet").scrollTop;
-  showReport();
-  $("sheet").scrollTop = top;
-});
-
-// ---------- import ----------
-// Accepts one player per line: "19 | Name", "TH19 | Name", or "Name | 19" (| , or tab between)
-function parseImport(text) {
-  const ok = [], bad = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const parts = line.split(/\s*[|\t]\s*/);
-    let th, name;
-    const num = (s) => { const m = /^(?:th\s*)?(\d{1,2})$/i.exec(s.trim()); return m ? Number(m[1]) : null; };
-    if (parts.length >= 2 && num(parts[0]) != null) { th = num(parts[0]); name = parts.slice(1).join(" | "); }
-    else if (parts.length >= 2 && num(parts[parts.length - 1]) != null) { th = num(parts.pop()); name = parts.join(" | "); }
-    else {
-      const m = /^(?:th\s*)?(\d{1,2})\s*,\s*(.+)$/i.exec(line) || null;
-      if (m) { th = Number(m[1]); name = m[2]; }
-    }
-    name = (name || "").trim();
-    if (!name || name.length > 30 || !th || th < 1 || th > 20) bad.push(line);
-    else ok.push({ name, th });
-  }
-  return { ok, bad };
-}
-
-$("importBtn").addEventListener("click", () => {
-  openSheet("Import players", BUCKET.color, `<div class="imp">
-    <label for="impText">Town Hall | Name</label>
-    <textarea id="impText" spellcheck="false"></textarea>
-    <label class="chk"><input type="checkbox" id="impFresh"><span>Replace everyone</span></label>
-    <div class="err" id="impErr"></div>
-    <button class="btn" id="impGo" type="button">Add to bucket</button>
-  </div>`, null);
-  const go = $("impGo"), fresh = $("impFresh"), txt = $("impText");
-  const paint = () => {
-    const n = parseImport(txt.value).ok.length;
-    go.textContent = fresh.checked ? `Delete everyone and import ${n}` : `Add ${n} to bucket`;
-    go.classList.toggle("danger", fresh.checked);
-    go.disabled = !n;
-  };
-  txt.addEventListener("input", paint); fresh.addEventListener("change", paint); paint();
-  go.addEventListener("click", () => {
-    const { ok, bad } = parseImport(txt.value);
-    if (fresh.checked && !confirm(`Delete all ${countAll()} current players and import ${ok.length}? This can't be undone once you press Save.`)) return;
-    if (fresh.checked) { for (const c of COLS) players(c.id).length = 0; }
-    const existing = new Set(COLS.flatMap((c) => players(c.id).map((p) => norm(p.name))));
-    let added = 0; const skipped = [];
-    for (const p of ok) {
-      if (existing.has(norm(p.name))) { skipped.push(p.name); continue; }
-      existing.add(norm(p.name));
-      state.bucket.push({ id: newId(), name: p.name, th: p.th, league: 0 });
-      added++;
-    }
-    const notes = [];
-    if (skipped.length) notes.push(`${skipped.length} already in the roster`);
-    if (bad.length) notes.push(`${bad.length} line${bad.length > 1 ? "s" : ""} couldn't be read`);
-    message = { text: `${added} added${notes.length ? ` (${notes.join(", ")})` : ""}, not saved`, kind: bad.length ? "warn" : "" };
-    if (bad.length) console.warn("Couldn't read:", bad);
-    current = "bucket"; filter = fTh = fAt = "";
-    closeSheet();
-    render();
+    const found = want.filter((t) => got[t]), missing = want.filter((t) => !got[t]);
+    for (const t of found) state.bucket.push({ id: newId(), name: (got[t].name.trim() || t).slice(0, 30), th: got[t].th || 1, league: got[t].league || 0, joined: false, tag: t });
+    if (found.length) { note = { text: `${found.length} added`, kind: "ok" }; render(); }
+    if (!missing.length) return closeSheet();
+    $("tags").value = missing.join("\n");
+    $("addErr").textContent = "Not found";
+    $("addGo").disabled = false;
   });
 });
-const countAll = () => COLS.reduce((n, c) => n + players(c.id).length, 0);
 
 // ---------- copy for Discord ----------
 const EMOJI = { avengers: "🟣", mini: "🔵", avengers2: "🟡", camp: "🔴" };
 const dcName = (s) => s.trim().replace(/([\\*_~`|>#\[\]()])/g, "\\$1").replace(/@/g, "@\u200b").replace(/</g, "<\u200b");
 function discordMessages() {
   const blocks = CLANS.map((c) => {
-    const clan = state.clans[c.id], byTh = new Map();
-    for (const p of sortPlayers(clan.players)) byTh.set(p.th, [...(byTh.get(p.th) || []), dcName(p.name)]);
-    return `${EMOJI[c.id]} **${c.name}** · ${clan.cwl} · ${clan.players.length}` + (clan.general ? `\n👑 ${dcName(clan.general)}` : "") +
+    const k = state.clans[c.id], byTh = new Map();
+    for (const p of k.players) byTh.set(p.th, [...(byTh.get(p.th) || []), dcName(shownName(p))]);
+    return `${EMOJI[c.id]} **${c.name}** · ${k.cwl} · ${k.players.length}` + (k.general ? `\n👑 ${dcName(k.general)}` : "") +
       [...byTh].map(([th, names]) => `\n**TH${th}** ${names.join(", ")}`).join("");
   });
   blocks.push(`🔎 ${location.origin}`);
-  // Discord allows 2,000 characters a message, so long rosters become two or more
-  const out = [];
+  const out = []; // Discord allows 2,000 characters a message
   for (const b of blocks) {
     if (out.length && out[out.length - 1].length + b.length + 2 <= 1900) out[out.length - 1] += "\n\n" + b;
     else out.push(b);
@@ -988,64 +534,31 @@ function discordMessages() {
   return out;
 }
 $("discordBtn").addEventListener("click", () => {
-  if (dirty()) { if (selecting) setSelecting(false); message = { text: "Save first", kind: "warn" }; return updateBar(); }
+  if (dirty()) return say("Save first", "bad");
   const msgs = discordMessages();
-  openSheet("Discord", CLANS[1].color, `<div class="dc">${msgs.map((m, i) => `<textarea readonly aria-label="Message ${i + 1}">${esc(m)}</textarea>
-    <button class="btn" type="button" data-copy="${i}">Copy${msgs.length > 1 ? ` ${i + 1}/${msgs.length}` : ""}</button>`).join("")}</div>`, null);
-  $("sheetBody").querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
-    const i = Number(b.dataset.copy);
-    try { await navigator.clipboard.writeText(msgs[i]); }
+  sheet("Discord", msgs.map((m, i) => `<textarea readonly aria-label="Message ${i + 1}">${esc(m)}</textarea><button class="btn" type="button" data-copy="${i}">Copy${msgs.length > 1 ? ` ${i + 1}/${msgs.length}` : ""}</button>`).join(""));
+  $("sheetHost").querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(msgs[b.dataset.copy]); }
     catch { b.previousElementSibling.select(); document.execCommand("copy"); }
     b.textContent = "Copied";
   }));
 });
 
-// ---------- bottom sheet ----------
-function openSheet(title, color, html, onPick) {
-  $("sheetTitle").textContent = title;
-  $("sheetBody").innerHTML = html;
-  $("sheet").style.setProperty("--c", color);
-  sheetPick = onPick;
-  $("sheet").classList.add("open"); $("sheetBg").classList.add("open");
-}
-function closeSheet() { $("sheet").classList.remove("open"); $("sheetBg").classList.remove("open"); sheetPick = null; }
-$("sheetBg").addEventListener("click", closeSheet);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
-$("sheetBody").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-v]");
-  if (!b || !sheetPick) return;
-  sheetPick(b.dataset.v);
-  message = null;
-  closeSheet();
-  render();
-});
-
 // ---------- save ----------
 $("save").addEventListener("click", async () => {
-  const empty = COLS.find((c) => players(c.id).some((p) => !p.name.trim()));
-  if (empty) {
-    current = empty.id;
-    message = { text: "Some players have no name", kind: "bad" };
-    return render();
-  }
   $("save").disabled = true;
-  message = { text: "Saving…", kind: "" }; updateBar();
   const r = await api("PUT", "roster", { base: state.updated, clans: state.clans, bucket: state.bucket });
-  if (r.status === 401) { try { sessionStorage.removeItem("cwl-admin"); } catch {} message = null; return showLogin("Password changed. Enter it again."); }
-  if (!r.ok) { message = { text: r.data.error || "Couldn't save. Check your connection.", kind: "bad" }; return updateBar(); }
+  if (!r.ok) return signedOut(r) || say(r.data.error || "Couldn't save", "bad");
   state = r.data;
-  prepare();
+  tidy();
   savedJSON = last = snapshot();
-  message = { text: "Saved and live", kind: "ok" };
+  note = { text: "Saved and live", kind: "ok" };
   render();
-  setTimeout(() => { if (message?.kind === "ok") { message = null; updateBar(); } }, 3000);
 });
-
 window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
 
-if (password) {
-  api("POST", "login").then((r) => (r.ok ? openEditor() : (password = "", showLogin())));
-} else showLogin();
+if (password) api("POST", "login").then((r) => (r.ok ? open() : ((password = ""), showLogin())));
+else showLogin();
 </script>
 </body>
 </html>

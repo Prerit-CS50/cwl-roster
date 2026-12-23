@@ -36,7 +36,7 @@ Shows members which of the 4 clans they're in for CWL. Players search their name
    - Value: your password (use something long; it's shared between admins)
    - Add a second secret, **`COC_API_TOKEN`**: a key from developer.clashofclans.com with IP `45.79.218.79`. Sync and live CWL need it.
 6. **Deployments → latest deployment → ⋯ → Retry deployment**, so the new settings take effect.
-7. Open `/admin`, enter the password, press **Sync** to fill the bucket, pick the rosters and press **Save**.
+7. Open `/admin`, enter the password, press **Sync** to fill the bucket. Click a clan to select it, click players to add them, then press **Save**.
 
 ## Notes
 

@@ -12,14 +12,8 @@ const CLANS = [
 const LEAGUES = [...["Skeleton", "Barbarian", "Archer", "Wizard", "Valkyrie", "Witch", "Golem", "P.E.K.K.A", "Titan", "Dragon", "Electro"]
   .flatMap((n, g) => [1, 2, 3].map((k) => `${n} ${g * 3 + k}`)), "Legend III", "Legend II", "Legend I"].map((name, i) => ({ id: i + 1, name }));
 
-// Town Hall levels. Icons live in /assets/th/th<n>.png
-const TOWNHALLS = [19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6];
+// Town Hall icons live in /assets/th/th<n>.png
 const TH_FALLBACK = 19; // shown when a Town Hall has no icon yet
-
-// Clan War League leagues, highest to lowest
-const CWL_LEAGUES = ["Champion I", "Champion II", "Champion III", "Master I", "Master II", "Master III",
-  "Crystal I", "Crystal II", "Crystal III", "Gold I", "Gold II", "Gold III",
-  "Silver I", "Silver II", "Silver III", "Bronze I", "Bronze II", "Bronze III"];
 
 const ROSTER_SIZE = 17;
 
@@ -30,25 +24,18 @@ function sortPlayers(list) {
     (b.th - a.th) || ((b.league || 0) - (a.league || 0)) || a.name.localeCompare(b.name));
 }
 
-// A clan's players in display order: custom order if the admin set one, otherwise auto-sorted
-function orderedPlayers(clan) {
-  const ps = clan?.players || [];
-  return clan?.order === "custom" ? [...ps] : sortPlayers(ps);
-}
+// Some game names are made only of invisible characters: show the player tag instead
+const shownName = (p) => (String(p.name || "").replace(/[\s\u115F\u1160\u3164\uFFA0\p{C}\p{M}]/gu, "") ? p.name : p.tag || "?");
 
 // War General: stored as a name; matches the rostered player with the same name
 const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 const isGeneral = (clan, p) => !!clan?.general && sameName(clan.general, p.name);
 const CROWN = '<svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7Z"/></svg>';
-// the chevron from the clan badges, in the clan's colour
-const CHEVRON = '<svg class="chev" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 0 16 7v5L8 5 0 12V7Z"/></svg>';
 
 // One set of line icons
 const ICONS = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
   plus: '<path d="M5 12h14M12 5v14"/>',
-  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.5"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
   open: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
@@ -87,7 +74,7 @@ function clanHead(c) {
 function cwlBadge(name) {
   if (!name) return "";
   const file = name.split(" ")[0].toLowerCase();
-  return `<span class="cwl"><img src="/assets/cwl/${file}.png" alt="" width="128" height="128">${esc(name)}</span>`;
+  return `<span class="cwl"><img src="/assets/cwl/${file}.png" alt="" width="128" height="128" onerror="this.remove()">${esc(name)}</span>`;
 }
 
 function leagueIcon(id, cls = "ic") {

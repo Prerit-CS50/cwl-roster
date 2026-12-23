@@ -48,8 +48,6 @@ b { font-weight: 600; }
 /* line icons: one size, one stroke */
 .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* the chevron from the clan badges: marks the selected clan and the visitor's own row */
-.chev { flex: none; width: 16px; height: 12px; fill: var(--c); }
 
 /* ---------- header + search ---------- */
 .top { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
@@ -72,8 +70,7 @@ b { font-weight: 600; }
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 button.clan:hover { background: var(--raised); }
 button.clan:active { transform: scale(.98); }
-.clan.on { background: var(--raised); border-color: var(--line2); }
-.clan .chev { position: absolute; top: 12px; right: 12px; }
+.clan.on, .glow { border-color: var(--c); box-shadow: 0 0 28px -4px color-mix(in srgb, var(--c) 65%, transparent); } /* selected clan */
 .clan .head { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .crest { object-fit: contain; flex: none; }
 .clan .crest { width: 40px; height: 40px; }
@@ -96,7 +93,7 @@ button.clan:active { transform: scale(.98); }
 .row .ic { width: 40px; height: 40px; object-fit: contain; flex: none; display: block; }
 .row .name { flex: 1; min-width: 0; font-weight: 500; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .sub { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ctext); }
-.row.mine-row { background: var(--raised); }
+.row.mine-row { background: color-mix(in srgb, var(--c) var(--tint), var(--card)); }
 .list .row.flash { animation: flash 1.6s var(--ease); }
 @keyframes flash { 0%, 40% { background: color-mix(in srgb, var(--c) 28%, var(--card)); } }
 .row-go { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
@@ -192,11 +189,16 @@ button.clan:active { transform: scale(.98); }
 .board { display: none; }
 @media (min-width: 1024px) {
   .wrap.wide { max-width: 1440px; padding: 24px 32px 48px; }
-  .wide .search { max-width: 480px; margin-bottom: 24px; }
+  .find { display: flex; flex-direction: row-reverse; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .wide .search { flex: 0 0 352px; margin: 0; }
   .wide #clanView { display: none; }
   .wide .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .wide #searchView { max-width: 560px; }
-  .mine { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .mine { flex: 1; margin: 0; grid-template-columns: repeat(auto-fit, minmax(280px, 352px)); }
+  .find .mine[hidden] + .search { margin-right: auto; }
+  .col { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+  .col-top { padding: 16px 16px 8px; border-bottom: 1px solid var(--line); }
+  .col .list { border: 0; border-radius: 0; }
   .col .clan { background: none; border: 0; padding: 0; }
   .col .clan .crest { width: 48px; height: 48px; }
   .col .clan .nm { font-size: 20px; line-height: 24px; color: var(--ctext); }

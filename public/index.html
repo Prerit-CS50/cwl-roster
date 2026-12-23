@@ -35,6 +35,7 @@
     <button class="theme-btn" type="button"></button>
   </header>
 
+  <div class="find">
   <!-- the visitor's own accounts -->
   <section class="mine" id="mine" hidden></section>
 
@@ -43,6 +44,7 @@
     <input id="q" type="search" placeholder="Find your name" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find your name">
     <button class="clear" id="clear" type="button" aria-label="Clear"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </label>
+  </div>
 
   <!-- phone: clan cards + one list at a time -->
   <section id="clanView">
@@ -89,7 +91,7 @@ function clanCard(c, tag = "button") {
   const d = data?.clans?.[c.id];
   const on = tag === "button" && c.id === current;
   return `<${tag} class="clan ${on ? "on" : ""}" style="--c:${c.color}" ${tag === "button" ? `data-id="${c.id}" aria-pressed="${on}"` : ""}>
-    ${clanHead(c)}${on && tag === "button" ? CHEVRON : ""}
+    ${clanHead(c)}
     <span class="meta">${cwlBadge(d?.cwl)}${cardScore(c.id)}</span>
   </${tag}>`;
 }
@@ -117,7 +119,7 @@ function renderMine() {
     const { p, c } = at, tag = data.clans[c.id].tag;
     return `<div class="me" style="--c:${c.color}">
       <button class="me-go" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
-        <span class="me-txt"><b>${esc(p.name)}</b><span class="me-clan display">${esc(c.name)}</span></span>${warChip(c.id, p)}</button>
+        <span class="me-txt"><b>${esc(shownName(p))}</b><span class="me-clan display">${esc(c.name)}</span></span>${warChip(c.id, p)}</button>
       ${tag && !p.joined ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">Join</a>` : p.joined ? statusDot(p) : ""}
       <button class="me-x" data-x="${i}" aria-label="Remove ${esc(p.name)}">${icon("x")}</button>
     </div>`;
@@ -172,7 +174,7 @@ setInterval(() => document.querySelectorAll("[data-until]").forEach((el) => (el.
 // withClan: the short version used in search results
 function playerRow(p, c, withClan) {
   const tag = isGeneral(data?.clans?.[c.id], p) ? generalTag : "";
-  return `${statusDot(p)}${thIcon(p.th)}<span class="name"><span class="nm-line"><span class="nm-txt">${esc(p.name)}</span>${tag}${!withClan && isMine(p) ? CHEVRON : ""}</span>${withClan ? `<span class="sub">${esc(c.name)}</span>` : ""}</span>${withClan ? "" : warChip(c.id, p)}${leagueIcon(p.league)}`;
+  return `${statusDot(p)}${thIcon(p.th)}<span class="name"><span class="nm-line"><span class="nm-txt">${esc(shownName(p))}</span>${tag}</span>${withClan ? `<span class="sub">${esc(c.name)}</span>` : ""}</span>${withClan ? "" : warChip(c.id, p)}${leagueIcon(p.league)}`;
 }
 const pinBtn = (p, short) => `<button class="pin ${isMine(p) ? "on" : ""}" data-pin="${esc(p.id)}" aria-pressed="${isMine(p)}" ${short ? `aria-label="That's me: ${esc(p.name)}" title="That's me"` : ""}>${icon("pin")}${short ? "" : "That's me"}</button>`;
 function openBtn(id) {
@@ -181,7 +183,7 @@ function openBtn(id) {
 }
 
 function listHtml(c, flashId) {
-  const list = orderedPlayers(data?.clans?.[c.id]);
+  const list = sortPlayers(people(c.id));
   return list.length
     ? list.map((p) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" data-pid="${esc(p.id)}">${playerRow(p, c)}</li>`).join("")
     : `<li class="empty">Roster coming soon</li>`;
@@ -202,9 +204,9 @@ function renderList(flashId, anim) {
 function renderBoard(flashId) {
   $("board").innerHTML = CLANS.map((c) => `
     <div class="col" style="--c:${c.color}" id="col-${c.id}">
-      ${clanCard(c, "div")}
+      <div class="col-top">${clanCard(c, "div")}
       <div class="lh">${generalLine(data?.clans?.[c.id]) || "<span></span>"}${openBtn(c.id)}</div>
-      ${warCard(c.id)}
+      ${warCard(c.id)}</div>
       <ul class="list">${listHtml(c, flashId)}</ul>
     </div>`).join("");
 }
