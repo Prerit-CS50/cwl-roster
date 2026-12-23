@@ -381,19 +381,18 @@ function drawProfile() {
     <img class="pro-scene" src="${sceneUrl(p.scene)}" alt="" onerror="this.onerror=null;this.src='${sceneUrl()}'">
     <button class="pro-x" data-x aria-label="Close">${icon("x")}</button>
     <div class="pro-body">
-      <div class="pro-id">${thIcon(p.th, "pro-th")}<div><h2 class="display">${esc(shownName(p))}</h2><p><img src="/assets/clans/${c.id}.png" alt="" width="160" height="160">${esc(c.name)}${isGeneral(k, p) ? `<span title="War General">${CROWN}</span>` : ""}</p></div></div>
+      <div class="pro-id">${thIcon(p.th, "pro-th")}<div><h2 class="display">${esc(shownName(p))}</h2><p><img src="/assets/clans/${c.id}.png" alt="" width="160" height="160">${esc(c.name)}${isGeneral(k, p) ? `<span title="War General">${CROWN}</span>` : ""}</p></div>${L ? leagueIcon(p.league, "pro-lg") : ""}</div>
       <div class="pro-rate">
-        <div title="Attack rating" aria-label="Attack rating">${ui("sword")}${starsHtml(p.rating || 0)}</div>
-        <div title="Defense rating${pct ? `: ${p.maxed ? "base" : "heroes"} ${pct}% maxed` : ""}" aria-label="Defense rating">${ui("shield")}${d || pct ? starsHtml(def) : wait}</div>
+        <div><span>${ui("sword")}Attack Rating</span>${starsHtml(p.rating || 0)}</div>
+        <div title="Defense rating${pct ? `: ${p.maxed ? "base" : "heroes"} ${pct}% maxed` : ""}"><span>${ui("shield")}Defense Rating</span>${d || pct ? starsHtml(def) : wait}</div>
       </div>
       <div class="pro-grid">
         ${tile(ui("war"), `3-star attacks in war${w?.attacks ? `: ${w.triples} of ${w.attacks}` : ""}`, get(w?.attacks ? Math.round((w.triples / w.attacks) * 100) + "%" : ""))}
         ${tile(ui("star"), "War stars", get(d?.warStars?.toLocaleString("en")))}
         ${tile('<em class="display">XP</em>', "Experience level", get(d?.xp || ""))}
-        ${L ? tile(`<img src="/assets/tiers/${L.id}.webp" alt="" width="96" height="96">`, "League", L.name) : ""}
         ${p.army ? tile(`<img src="/assets/army/${p.army}.webp" alt="" width="96" height="96">`, "Army", armyName(p.army)) : ""}
       </div>
-      ${cwl ? `<div class="pro-cwl"><span title="Clan War League">${ui("cwl")}${new Date(cwl.month + "-15").toLocaleString("en", { month: "short" })}</span>${cwl.wars.map((a) => a ? `<div title="${a.p}%" aria-label="${a.s} stars, ${a.p}%">${[1, 2, 3].map((n) => ui(n <= a.s ? "star" : "star_empty")).join("")}</div>` : `<div class="miss" title="Missed" aria-label="Missed">${icon("x")}</div>`).join("")}</div>` : ""}
+      ${cwl ? `<div class="pro-cwl"><span title="Clan War League">${ui("cwl")}${new Date(cwl.month + "-15").toLocaleString("en", { month: "short" })}</span>${cwl.wars.map((a) => a ? `<div title="${a.p}%" aria-label="${a.s} stars, ${a.p}%">${[1, 2, 3].map((n) => ui(n <= a.s ? "star" : "star_empty")).join("")}<small>${a.p}%</small></div>` : `<div class="miss" title="Missed" aria-label="Missed">${icon("x")}</div>`).join("")}</div>` : ""}
       ${heroes.length ? `<div class="pro-heroes">${heroes.map((h) => `<div title="${esc(h.name)} ${h.level}/${h.max}"><img src="/assets/heroes/2800000${HEROES[h.name]}.webp" alt="${esc(h.name)}"><b class="display">${h.level}</b><i><u style="width:${(h.level / h.max) * 100}%"></u></i></div>`).join("")}</div>` : ""}
       <div class="you-act">${pinBtn(p)}${p.tag ? `<a class="open-btn" href="https://link.clashofclans.com/en?action=OpenPlayerProfile&tag=${encodeURIComponent(p.tag.slice(1))}" target="_blank" rel="noopener">${icon("open")}Open in game</a>` : ""}</div>
     </div></div></div>`;
