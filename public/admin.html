@@ -16,176 +16,155 @@
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-  :root, :root[data-theme="dark"] { --c-bucket: #94a3b8; }
-  :root[data-theme="light"] { --c-bucket: #475569; }
-  .top a, .top .link { color: var(--mute); text-decoration: none; font-size: 14px; padding: 8px 6px; background: none; border: 0; font-weight: 600; white-space: nowrap; }
-  .top a:hover, .top .link:hover { color: var(--text); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 18px; }
-  .field { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); outline: none; font-size: 16px; }
-  .field:focus { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
-  .btn { height: 48px; padding: 0 20px; border-radius: 12px; border: 0; font-weight: 700; background: var(--accent); color: var(--bg); transition: opacity .2s, transform .1s; }
+  :root { --c-bucket: var(--text2); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .field { width: 100%; height: 48px; padding: 0 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; }
+  .btn { height: 48px; padding: 0 20px; border-radius: 8px; border: 0; font-weight: 500; background: var(--text); color: var(--bg); }
   .btn:active { transform: scale(.98); }
-  .btn:disabled { opacity: .35; cursor: default; }
+  .btn:disabled { background: var(--raised); color: var(--mute); cursor: default; }
   .btn.danger { background: #dc2626; color: #fff; }
-  .err { color: #ef4444; font-size: 14px; min-height: 20px; margin-top: 10px; }
-  #login h2 { margin: 0 0 4px; font-size: 22px; }
-  #login p { margin: 0 0 16px; color: var(--mute); }
-  #login form { display: grid; gap: 10px; }
+  .err { color: var(--bad); min-height: 20px; margin-top: 8px; }
+  #login form { display: grid; gap: 8px; }
+  #login label { font-weight: 500; }
+
+  .tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+  .tools button { height: 56px; padding: 0; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 8px; border: 0; background: none; font-size: 12px; line-height: 16px; }
+  .tools button:hover:not(:disabled) { background: var(--raised); }
+  .tools button:disabled { color: var(--mute); opacity: .5; cursor: default; }
+  .tools button.on, .tools button.on:hover:not(:disabled) { background: var(--text); color: var(--bg); }
 
   /* tabs (phone): 4 clan cards + bucket */
-  .clan.bucket .crest-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
-  .clan.bucket .crest-ic svg { width: 22px; height: 22px; }
-  .clans .clan.bucket { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; justify-content: space-between; }
-  .clans .clan.bucket .meta { margin: 0; }
-  .count.over { color: #f59e0b; } .count.full { color: #22c55e; }
+  .clans .clan.bucket { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+  .crest-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--text2); }
+  .count.over { color: var(--warn); } .count.full { color: var(--good); }
 
   /* a column = one clan or the bucket */
   .cols { display: block; }
-  .col-head { display: grid; gap: 8px; margin: 0 2px 10px; }
-  .col-title { display: flex; align-items: center; gap: 10px; }
-  .col-title .crest { width: 34px; height: 34px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 6px var(--shade)); }
-  .col-title .crest-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
-  .col-title .crest-ic svg { width: 19px; height: 19px; }
-  .col-title h2 { margin: 0; font-size: 22px; color: var(--c); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .col-head { display: grid; gap: 8px; margin-bottom: 12px; }
+  .col-title { display: flex; align-items: center; gap: 8px; height: 40px; }
+  .col-title .crest { width: 40px; height: 40px; }
+  .col-title h2 { margin: 0; font-size: 20px; line-height: 24px; color: var(--ctext); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  @media (max-width: 440px) { .admin .top h1 { font-size: 21px; white-space: nowrap; } }
-  .ctl select, .gen select, .filter { height: 36px; padding: 0 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 14px; font-weight: 600; min-width: 0; }
-  .filter { flex: 1; font-weight: 500; outline: none; }
-  .filter:focus { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .ctl select, .gen select, .filter, .tag-in { height: 40px; padding: 0 8px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
+  .tag-in { width: 120px; font-variant-numeric: tabular-nums; }
   .gen { display: flex; align-items: center; gap: 8px; }
-  .gen label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
-  .gen .crown { width: 15px; height: 15px; color: var(--c); }
+  .gen label { display: inline-flex; align-items: center; gap: 8px; color: var(--text2); white-space: nowrap; }
   .gen select { flex: 1; }
-  .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); }
-  .seg button { height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-size: 12.5px; font-weight: 600; }
-  .seg button.on { background: color-mix(in srgb, var(--c) 22%, var(--card2)); color: var(--text); }
+  .seg { display: inline-flex; padding: 4px; height: 40px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+  .seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: none; color: var(--text2); }
+  .seg button.on { background: var(--raised); color: var(--text); font-weight: 500; }
   .hint { font-size: 12px; color: var(--mute); }
+  .filters { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+  .filters .filter { width: 100%; }
+  .filters select { max-width: 104px; }
+  .filters select.on { border-color: var(--text); }
+  .picking .filters { flex-basis: 100%; }
 
-  .row.edit { gap: 6px; padding: 6px; min-height: 0; }
+  .row.edit { gap: 4px; padding: 0 4px; }
   .row.edit.hide { display: none; }
-  .pick { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; border: 1px solid transparent; background: none; padding: 0; }
-  .pick:hover, .pick:focus-visible { background: var(--card2); border-color: var(--line); outline: none; }
-  .name-in { flex: 1; min-width: 0; height: 40px; padding: 0 8px; border-radius: 10px; background: transparent; border: 1px solid transparent; font-weight: 600; font-size: 15.5px; outline: none; }
+  .pick { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 8px; border: 0; background: none; padding: 0; }
+  .pick:hover, .stat:hover, .more:hover { background: var(--raised); }
+  .name-in { flex: 1; min-width: 0; height: 40px; padding: 0 8px; border-radius: 8px; background: transparent; border: 1px solid transparent; font-weight: 500; font-size: 16px; }
   .name-in:hover { border-color: var(--line); }
-  .name-in:focus { background: var(--bg); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
-  .name-in.bad { border-color: #ef4444; background: rgba(239, 68, 68, .08); }
-  .more { flex: none; width: 32px; height: 40px; border: 0; background: none; color: var(--mute); font-size: 20px; border-radius: 10px; }
-  .more:hover { background: var(--card2); }
-  .handle { flex: none; width: 22px; height: 44px; display: grid; place-items: center; color: var(--mute); cursor: grab; touch-action: none; border-radius: 8px; margin-right: -4px; }
+  .name-in:focus { background: var(--bg); border-color: var(--line2); }
+  .name-in.bad { border-color: var(--bad); }
+  .more { flex: none; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--text2); border-radius: 8px; }
+  .handle { flex: none; width: 24px; height: 48px; display: grid; place-items: center; color: var(--mute); cursor: grab; touch-action: none; }
   .handle:active { cursor: grabbing; color: var(--text); }
-  .add { width: 100%; margin-top: 10px; height: 48px; border-radius: var(--radius); border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); background: none; color: var(--c); font-weight: 700; }
-  .add:active { background: var(--card); }
-  #editor { padding-bottom: 90px; }
+  .stat { flex: none; width: 24px; height: 48px; display: grid; place-items: center; border: 0; background: none; padding: 0; border-radius: 8px; }
+  .at { flex: none; width: 24px; height: 24px; object-fit: contain; }
+  .add { width: 100%; margin-top: 8px; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px dashed var(--line2); background: none; color: var(--text2); font-weight: 500; }
+  .add:hover { color: var(--text); background: var(--card); }
+  #editor { padding-bottom: 96px; }
+
+  /* picking several players at once */
+  .row.pickable { gap: 12px; cursor: pointer; padding: 0 12px; user-select: none; -webkit-user-select: none; }
+  .row.pickable.sel { background: var(--raised); }
+  .tick { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--line2); display: grid; place-items: center; }
+  .sel .tick { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .tick .i { width: 16px; height: 16px; stroke-width: 2.5; opacity: 0; } .sel .tick .i { opacity: 1; }
+  .all { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); font-weight: 500; }
 
   /* phone drag-to-reorder */
   .list.sorting { overflow: visible; }
-  .list.sorting .row { transition: transform .15s ease; user-select: none; -webkit-user-select: none; }
-  .list.sorting .row.dragging { transition: none; position: relative; z-index: 3; background: var(--card2); border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent), 0 14px 30px rgba(0,0,0,.35); }
+  .list.sorting .row { transition: transform .15s var(--ease); user-select: none; -webkit-user-select: none; }
+  .list.sorting .row.dragging { transition: none; position: relative; z-index: 3; background: var(--raised); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
 
   /* desktop drag between columns */
   .row.lifted { opacity: .35; }
-  .row.ins-before { box-shadow: inset 0 3px 0 var(--c); }
-  .list.ins-end { box-shadow: inset 0 -3px 0 var(--c); }
-  .col.drop-on .list { border-color: color-mix(in srgb, var(--c) 70%, transparent); }
+  .row.ins-before { box-shadow: inset 0 2px 0 var(--text); }
+  .list.ins-end { box-shadow: inset 0 -2px 0 var(--text); }
+  .col.drop-on .list { border-color: var(--text); }
 
-  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); z-index: 5; }
-  .savebar .in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
-  .savebar .msg { flex: 1; min-width: 0; font-size: 14px; color: var(--mute); }
-  .savebar .msg.warn { color: #f59e0b; } .savebar .msg.bad { color: #ef4444; } .savebar .msg.ok { color: #22c55e; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); z-index: 5; }
+  .savebar .in { max-width: 528px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .savebar .msg { flex: 1; min-width: 0; color: var(--text2); }
+  .savebar .msg.warn { color: var(--warn); } .savebar .msg.bad { color: var(--bad); } .savebar .msg.ok { color: var(--good); }
+  .movebar .in { gap: 4px; }
+  .movebar .n { min-width: 32px; text-align: center; font-size: 24px; }
+  .to { flex: 1; min-width: 0; height: 56px; display: grid; justify-items: center; align-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); font-size: 12px; line-height: 16px; padding: 0; font-variant-numeric: tabular-nums; }
+  .to:hover:not(:disabled) { border-color: var(--line2); }
+  .to img { width: 28px; height: 28px; object-fit: contain; } .to .i { width: 28px; height: 28px; padding: 4px; }
+  .to:disabled { opacity: .4; cursor: default; }
+  .movebar .x { flex: none; width: 40px; height: 56px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--text2); }
 
-  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-width: 560px; margin: 0 auto; max-height: 85dvh; overflow: auto;
-    background: var(--sheet); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
-    transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
-  .sheet.open { transform: none; } .sheet-bg.open { opacity: 1; pointer-events: auto; }
-  .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line2); margin: 0 auto 12px; }
-  .sheet h3 { margin: 0 0 14px; font-size: 18px; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); opacity: 0; pointer-events: none; transition: opacity .2s var(--ease); z-index: 10; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-width: 560px; margin: 0 auto; max-height: 85dvh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0;
+    padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform .3s var(--ease), visibility .3s; }
+  .sheet.open { transform: none; visibility: visible; } .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 8px; background: var(--line2); margin: 0 auto 12px; }
+  .sheet h3 { margin: 0 0 16px; font-size: 20px; line-height: 24px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
-  .opt { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 12px; color: var(--mute); }
+  .opt { display: grid; justify-items: center; gap: 4px; padding: 8px 0; border-radius: 8px; border: 1px solid transparent; background: none; font-size: 12px; line-height: 16px; color: var(--text2); }
+  .opt:hover { background: var(--raised); }
   .opt .ic, .opt .lg-none { width: 48px; height: 48px; object-fit: contain; }
-  .opt.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--text); }
-  .menu { display: grid; gap: 8px; }
-  .menu button { height: 50px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: left; padding: 0 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-  .menu .mdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-  .stat { flex: none; width: 26px; height: 44px; display: grid; place-items: center; border: 0; background: none; padding: 0; border-radius: 8px; margin-right: -4px; }
-  .stat:hover { background: var(--card2); }
-  .stat .dot { margin: 0; width: 12px; height: 12px; }
-  .menu .danger { color: #ef4444; }
-  .imp textarea { width: 100%; height: 220px; resize: vertical; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
-  .imp p { margin: 0 0 10px; color: var(--mute); font-size: 13.5px; }
-  .imp label.chk { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: 14px; }
-  .imp label.chk input { margin-top: 3px; width: 18px; height: 18px; accent-color: #dc2626; }
-  .imp .btn { width: 100%; }
-  .tag-in { width: 118px; height: 36px; padding: 0 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
-  .tag-in:focus { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
-  #syncBtn:disabled { opacity: .5; cursor: default; }
-  .rep h4 { margin: 18px 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .opt.on { border-color: var(--line2); background: var(--raised); color: var(--text); }
+  .menu { display: grid; gap: 4px; }
+  .menu button { height: 48px; border-radius: 8px; border: 0; background: none; text-align: left; padding: 0 12px; font-size: 16px; display: flex; align-items: center; gap: 12px; }
+  .menu button:hover { background: var(--raised); }
+  .menu .mdot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .menu .danger { color: var(--bad); }
+  .sheet textarea { width: 100%; height: 224px; resize: vertical; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); font-size: 16px; line-height: 24px; }
+  .imp label { display: block; margin-bottom: 8px; font-weight: 500; }
+  .imp label.chk { display: flex; gap: 8px; align-items: center; margin: 12px 0; font-weight: 400; }
+  .imp label.chk input { width: 20px; height: 20px; margin: 0; accent-color: #dc2626; }
+  .imp .btn, .dc .btn, .rep .btn { width: 100%; }
+  .dc .btn { margin: 4px 0 16px; }
+  .rep h4 { margin: 24px 0 8px; font-size: 14px; font-weight: 500; color: var(--text2); }
   .rep h4:first-child { margin-top: 0; }
   .rep .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .rep .stat-box { padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
-  .rep .stat-box b { display: block; font-size: 22px; line-height: 1.1; }
-  .rep .stat-box span { font-size: 12px; color: var(--mute); }
-  .rep .stat-box.g b { color: #22c55e; } .rep .stat-box.r b { color: #ef4444; }
-  .rep .sr { padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); margin-bottom: 8px; display: grid; gap: 8px; }
-  .rep .sr .who { font-weight: 700; } .rep .sr .who .hint { font-weight: 500; margin-left: 6px; }
-  .rep .sr select { height: 38px; border-radius: 10px; padding: 0 10px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; }
-  .rep .sr.done { border-color: rgba(34,197,94,.45); }
-  .rep .ok { color: #22c55e; font-weight: 600; font-size: 14px; }
-  .rep .bad { color: #ef4444; font-size: 14px; }
-  .rep ul { margin: 0; padding-left: 18px; color: var(--mute); font-size: 14px; }
-  .rep .btn { width: 100%; margin-top: 16px; }
-
-  .tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
-  .tools button { height: 54px; display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; }
-  .tools button:hover:not(:disabled) { background: var(--card2); }
-  .tools button:disabled { opacity: .35; cursor: default; }
-  .tools button.on, .tools button.on:hover:not(:disabled) { background: var(--text); color: var(--bg); }
-  .tools svg { width: 19px; height: 19px; }
-  .top a.icon-btn { padding: 0; }
-
-  .filters { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
-  .filters .filter { width: 100%; }
-  .filters select { max-width: 104px; }
-  .picking .filters { flex-basis: 100%; }
-  .filters select.on { border-color: var(--c); }
-  .at { flex: none; width: 24px; height: 24px; object-fit: contain; }
-
-  /* picking several players at once */
-  .row.pickable { cursor: pointer; padding: 6px 10px; user-select: none; -webkit-user-select: none; }
-  .row.pickable .name { font-size: 15.5px; }
-  .row.pickable .ic, .row.pickable .lg-none { width: 38px; height: 38px; }
-  .row.pickable.sel { background: color-mix(in srgb, var(--c) 20%, transparent); }
-  .tick { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line2); display: grid; place-items: center; }
-  .sel .tick { background: var(--c); border-color: var(--c); color: var(--bg); }
-  .tick svg { width: 16px; height: 16px; opacity: 0; } .sel .tick svg { opacity: 1; }
-  .all { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: none; color: color-mix(in srgb, var(--c) 70%, var(--mix)); font-size: 13px; font-weight: 700; }
-  .movebar .in { gap: 6px; }
-  .movebar .n { min-width: 30px; text-align: center; font-size: 22px; }
-  .to { flex: 1; min-width: 0; height: 58px; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 14%, var(--card)); font-size: 11.5px; font-weight: 700; padding: 0; }
-  .to img, .to svg { width: 30px; height: 30px; object-fit: contain; } .to svg { color: var(--c); padding: 3px; }
-  .to:disabled { opacity: .35; cursor: default; }
-  .movebar .x { flex: none; width: 40px; height: 58px; border: 0; background: none; color: var(--mute); font-size: 24px; }
-  .dc textarea { width: 100%; height: 230px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; resize: vertical; outline: none; margin-bottom: 8px; }
-  .dc .btn { width: 100%; margin-bottom: 14px; }
+  .rep .stat-box b { display: block; font: 400 32px/40px "Lilita One", sans-serif; }
+  .rep .stat-box span { color: var(--text2); }
+  .rep .stat-box.g b { color: var(--good); } .rep .stat-box.r b { color: var(--bad); }
+  .rep .sr { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .rep .sr .who { font-weight: 500; } .rep .sr .who .hint { font-weight: 400; margin-left: 8px; }
+  .rep .sr select { height: 40px; border-radius: 8px; padding: 0 8px; background: var(--bg); border: 1px solid var(--line2); }
+  .rep .ok { color: var(--good); }
+  .rep .bad { color: var(--bad); }
+  .rep ul { margin: 0; padding: 0; list-style: none; color: var(--text2); }
+  .rep .btn { margin-top: 16px; }
 
   /* ---------- desktop: bucket + 4 clans side by side ---------- */
   @media (min-width: 1200px) {
-    .wrap.admin { max-width: 1680px; padding: 22px 24px 0; }
+    .wrap.admin { max-width: 1680px; padding: 24px 24px 0; }
     #tabs { display: none; }
-    .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
-    .col { display: flex; flex-direction: column; max-height: calc(100dvh - 170px); min-height: 0; }
-    .col .list { overflow-y: auto; flex: 0 1 auto; min-height: 60px; }
-    .col .add { flex: none; height: 42px; }
-    .col-title h2 { font-size: 19px; }
+    .tools { display: inline-grid; grid-template-columns: repeat(5, 88px); }
+    .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .col { display: flex; flex-direction: column; max-height: calc(100dvh - 248px); min-height: 0; }
+    .col .list { overflow-y: auto; flex: 0 1 auto; min-height: 56px; }
+    .col .add { flex: none; height: 40px; }
+    .row { flex: none; }
+    .row.edit:not(.pickable) { gap: 0; padding: 0; }
     .pick { width: 40px; height: 40px; }
-    .pick .ic, .pick .lg-none { width: 34px; height: 34px; }
-    .name-in { font-size: 14.5px; padding: 0 2px; }
-    .row.edit:not(.pickable) { gap: 3px; } .row.edit .more { width: 24px; }
+    .pick .ic, .pick .lg-none { width: 32px; height: 32px; }
+    .name-in { font-size: 14px; padding: 0 4px; }
+    .row.edit .more { width: 28px; }
     .filters { grid-template-columns: 1fr 1fr; } .filters .filter { grid-column: 1 / -1; } .filters select { max-width: none; }
-    .savebar .in { max-width: 1680px; }
+    .savebar { padding: 12px 24px; }
+    .savebar .in { max-width: 1632px; }
     #editor { padding-bottom: 0; }
   }
 </style>
@@ -193,16 +172,15 @@
 <body>
 <main class="wrap admin">
   <header class="top">
-    <h1 class="display">Roster <span>Admin</span></h1>
-    <a class="icon-btn" href="/" target="_blank" rel="noopener" aria-label="View roster" title="View roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
+    <h1 class="display">Roster admin</h1>
+    <a class="icon-btn" href="/" target="_blank" rel="noopener" aria-label="View roster" title="View roster"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
     <button class="theme-btn" type="button"></button>
   </header>
 
   <section id="login" class="card" hidden>
-    <h2 class="display">Admin only</h2>
-    <p>Enter the admin password to edit the roster.</p>
     <form id="loginForm">
-      <input class="field" id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+      <label for="pw">Password</label>
+      <input class="field" id="pw" type="password" autocomplete="current-password" required>
       <button class="btn" type="submit">Unlock</button>
     </form>
     <div class="err" id="loginErr"></div>
@@ -210,11 +188,11 @@
 
   <section id="editor" hidden>
     <div class="tools">
-      <button id="syncBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.700-2.5M21 20v-5.5h-5.5"/></svg>Sync</button>
-      <button id="selBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5.5-6"/></svg>Select</button>
-      <button id="undoBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg>Undo</button>
-      <button id="importBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg>Import</button>
-      <button id="discordBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-2A2.5 2.5 0 0 0 13 4H6a2.5 2.5 0 0 0-2.5 2.5v7A2.5 2.5 0 0 0 6 16h2.5"/></svg>Discord</button>
+      <button id="syncBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.700-2.5M21 20v-5.5h-5.5"/></svg>Sync</button>
+      <button id="selBtn" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5.5-6"/></svg>Select</button>
+      <button id="undoBtn" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg>Undo</button>
+      <button id="importBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg>Import</button>
+      <button id="discordBtn" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-2A2.5 2.5 0 0 0 13 4H6a2.5 2.5 0 0 0-2.5 2.5v7A2.5 2.5 0 0 0 6 16h2.5"/></svg>Discord</button>
     </div>
     <nav class="clans" id="tabs"></nav>
     <div class="cols" id="cols"></div>
@@ -234,7 +212,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const GRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
-const INBOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>';
+const INBOX = icon("inbox");
 const BUCKET = { id: "bucket", name: "Bucket", color: "var(--c-bucket)" };
 const COLS = [BUCKET, ...CLANS];
 
@@ -329,7 +307,7 @@ function countHtml(id) {
 function renderTabs() {
   $("tabs").innerHTML = CLANS.map((c) => `
     <button class="clan ${c.id === current ? "on" : ""}" style="--c:${c.color}" data-id="${c.id}">
-      ${clanHead(c)}<span class="meta">${cwlBadge(state.clans[c.id].cwl)}${countHtml(c.id)}</span>
+      ${clanHead(c)}${c.id === current ? CHEVRON : ""}<span class="meta">${cwlBadge(state.clans[c.id].cwl)}${countHtml(c.id)}</span>
     </button>`).join("") + `
     <button class="clan bucket ${current === "bucket" ? "on" : ""}" style="--c:${BUCKET.color}" data-id="bucket">
       <span class="head"><span class="crest-ic">${INBOX}</span><span class="nm display">Bucket</span></span>
@@ -350,7 +328,7 @@ function generalSelect(id) {
 }
 
 const allBtn = (id) => (selecting ? `<button class="all" type="button">${visible(id).length && visible(id).every((p) => picked.has(p.id)) ? "Clear" : "Select all"}</button>` : "");
-const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const TICK = icon("check");
 const atIcon = (p) => (p.at ? `<img class="at" src="/assets/clans/${p.at}.png" alt="${esc(colOf(p.at).name)}" title="In ${esc(colOf(p.at).name)} now" width="160" height="160">` : "");
 
 function headHtml(id) {
@@ -382,10 +360,10 @@ function rowHtml(id, p) {
     ${showHandle ? `<span class="handle" ${desk ? 'draggable="true"' : ""} title="${desk ? "Drag to move" : "Drag to reorder"}">${GRIP}</span>` : ""}
     ${id === "bucket" ? "" : `<button class="stat" data-act="joined" title="${p.joined ? "In the clan: tap to mark not joined" : "Not in the clan yet: tap to mark joined"}">${statusDot(p)}</button>`}
     <button class="pick" data-act="th" title="Town Hall">${thIcon(p.th)}</button>
-    <input class="name-in" value="${esc(p.name)}" maxlength="30" placeholder="Player name" aria-label="Player name">
+    <input class="name-in" value="${esc(p.name)}" maxlength="30" placeholder="" aria-label="Player name">
     ${id === "bucket" ? atIcon(p) : ""}
     <button class="pick" data-act="league" title="League">${leagueIcon(p.league)}</button>
-    <button class="more" data-act="more" aria-label="More">⋯</button>
+    <button class="more" data-act="more" aria-label="More">${icon("more")}</button>
   </li>`;
 }
 
@@ -400,14 +378,13 @@ function colHtml(id) {
   return `<section class="col" data-col="${id}" style="--c:${c.color}">
     <div class="col-head">${headHtml(id)}</div>
     <ul class="list" data-list="${id}">${listHtml(id)}</ul>
-    ${selecting ? "" : '<button class="add" type="button">+ Add player</button>'}
+    ${selecting ? "" : `<button class="add" type="button">${icon("plus")}Add player</button>`}
   </section>`;
 }
 
 function render() {
   for (const c of COLS) sortIfAuto(c.id);
   const ids = desktop.matches ? COLS.map((c) => c.id) : [current];
-  document.documentElement.style.setProperty("--accent", colOf(desktop.matches ? CLANS[0].id : current).color);
   // keep each column's scroll position on desktop
   const scrolls = {};
   document.querySelectorAll(".col .list").forEach((l) => (scrolls[l.dataset.list] = l.scrollTop));
@@ -443,7 +420,7 @@ function renderMoveBar() {
   const n = picked.size;
   $("moveIn").innerHTML = `<b class="n display">${n}</b>` + [...CLANS, BUCKET].map((c) =>
     `<button class="to" data-to="${c.id}" style="--c:${c.color}" ${n ? "" : "disabled"} aria-label="Move to ${esc(c.name)}" title="Move to ${esc(c.name)}">${c.id === "bucket" ? INBOX : `<img src="/assets/clans/${c.id}.png" alt="">`}${players(c.id).length}${c.id === "bucket" ? "" : `/${ROSTER_SIZE}`}</button>`).join("") +
-    `<button class="x" id="selDone" type="button" aria-label="Done">×</button>`;
+    `<button class="x" id="selDone" type="button" aria-label="Done">${icon("x")}</button>`;
 }
 function setSelecting(on) { selecting = on; picked.clear(); render(); }
 function togglePick(row) {
@@ -619,8 +596,8 @@ $("cols").addEventListener("click", (e) => {
   if (b.dataset.act === "more") {
     const i = list.indexOf(p);
     const reorder = isCustom(id) ? `
-      ${i > 0 ? `<button data-v="up">↑ Move up</button>` : ""}
-      ${i < list.length - 1 ? `<button data-v="down">↓ Move down</button>` : ""}` : "";
+      ${i > 0 ? `<button data-v="up">Move up</button>` : ""}
+      ${i < list.length - 1 ? `<button data-v="down">Move down</button>` : ""}` : "";
     const targets = COLS.filter((x) => x.id !== id).map((x) => {
       const n = players(x.id).length;
       const extra = x.id === "bucket" ? "" : ` <span class="hint">${n}/${ROSTER_SIZE}</span>`;
@@ -775,7 +752,7 @@ let report = null;
 $("syncBtn").addEventListener("click", async () => {
   const saved = JSON.parse(savedJSON).clans;
   if (CLANS.some((c) => (state.clans[c.id].tag || "") !== (saved[c.id].tag || ""))) {
-    message = { text: "Save your clan tag changes first, then Sync.", kind: "warn" };
+    message = { text: "Save clan tags first", kind: "warn" };
     return updateBar();
   }
   $("syncBtn").disabled = true;
@@ -786,7 +763,7 @@ $("syncBtn").addEventListener("click", async () => {
   if (!r.ok) { message = { text: r.data.error || "Sync failed. Check your connection.", kind: "bad" }; return updateBar(); }
   report = applySync(r.data.clans);
   await fillFromProfiles(report);
-  message = { text: "Synced. Review, then press Save.", kind: "" };
+  message = { text: "Synced, not saved", kind: "" };
   render();
   showReport();
 });
@@ -876,11 +853,10 @@ function showReport() {
       <div class="stat-box"><b>${rp.leagues}</b><span>leagues updated</span></div></div>`;
   if (rp.thUp.length) h += `<h4>Town Hall updated (${rp.thUp.length})</h4><ul>${rp.thUp.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
   if (rp.added.length) {
-    h += `<h4>New in the clans, added to bucket (${rp.added.length})</h4>
-      <p class="hint" style="margin:0 0 8px">If one of these is a player you already have under another name, pick them to link instead. The duplicate is removed.</p>`;
+    h += `<h4>New in the clans, added to bucket (${rp.added.length})</h4>`;
     h += rp.added.map((a) => `<div class="sr ${a.linkedTo ? "done" : ""}">
         <div class="who">${esc(a.name)}<span class="hint">TH${a.th ?? "?"} · XP ${a.xp ?? "?"} · in ${esc(a.clan)} · ${esc(a.tag)}</span></div>
-        ${a.linkedTo ? `<div class="ok">✓ Linked to ${esc(a.linkedTo)}</div>`
+        ${a.linkedTo ? `<div class="ok">Linked to ${esc(a.linkedTo)}</div>`
           : `<select data-link="${esc(a.pid)}"><option value="">New player: keep in bucket</option>${candOptions(a.th || 19)}</select>`}
       </div>`).join("");
   }
@@ -890,8 +866,7 @@ function showReport() {
     const claimOptions = (self) => claimable.filter((c) => c.id !== self.id)
       .sort((a, b) => (Math.abs(a.th - self.th) - Math.abs(b.th - self.th)) || a.name.localeCompare(b.name))
       .map((c) => `<option value="${esc(c.id)}">${esc(c.name)} · TH${c.th} · ${esc(c.tag)}</option>`).join("");
-    h += `<h4>Not in any of the 4 clans (${nf.length})</h4>
-      <p class="hint" style="margin:0 0 8px">They may have left or changed name. If one is in the game under another name, pick their account to link it.</p>`;
+    h += `<h4>Not in any of the 4 clans (${nf.length})</h4>`;
     h += nf.map(({ p, col }) => {
       const opts = claimOptions(p);
       return `<div class="sr"><div class="who">${esc(p.name)}<span class="hint">TH${p.th} · ${esc(colOf(col).name)}</span></div>
@@ -955,8 +930,9 @@ function parseImport(text) {
 
 $("importBtn").addEventListener("click", () => {
   openSheet("Import players", BUCKET.color, `<div class="imp">
-    <textarea id="impText" spellcheck="false" placeholder="19 | Hikoki&#10;18 | haris"></textarea>
-    <label class="chk"><input type="checkbox" id="impFresh"><span><b>Start fresh</b>: delete every player in all four clans and the bucket first. CWL leagues and War Generals stay.</span></label>
+    <label for="impText">Town Hall | Name</label>
+    <textarea id="impText" spellcheck="false"></textarea>
+    <label class="chk"><input type="checkbox" id="impFresh"><span>Replace everyone</span></label>
     <div class="err" id="impErr"></div>
     <button class="btn" id="impGo" type="button">Add to bucket</button>
   </div>`, null);
@@ -983,7 +959,7 @@ $("importBtn").addEventListener("click", () => {
     const notes = [];
     if (skipped.length) notes.push(`${skipped.length} already in the roster`);
     if (bad.length) notes.push(`${bad.length} line${bad.length > 1 ? "s" : ""} couldn't be read`);
-    message = { text: `${added} added to the bucket${notes.length ? ` (${notes.join(", ")})` : ""}. Press Save to keep.`, kind: bad.length ? "warn" : "" };
+    message = { text: `${added} added${notes.length ? ` (${notes.join(", ")})` : ""}, not saved`, kind: bad.length ? "warn" : "" };
     if (bad.length) console.warn("Couldn't read:", bad);
     current = "bucket"; filter = fTh = fAt = "";
     closeSheet();
@@ -1020,7 +996,7 @@ $("discordBtn").addEventListener("click", () => {
     const i = Number(b.dataset.copy);
     try { await navigator.clipboard.writeText(msgs[i]); }
     catch { b.previousElementSibling.select(); document.execCommand("copy"); }
-    b.textContent = "Copied ✓";
+    b.textContent = "Copied";
   }));
 });
 

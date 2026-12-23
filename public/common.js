@@ -40,10 +40,28 @@ function orderedPlayers(clan) {
 const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 const isGeneral = (clan, p) => !!clan?.general && sameName(clan.general, p.name);
 const CROWN = '<svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7Z"/></svg>';
+// the chevron from the clan badges, in the clan's colour
+const CHEVRON = '<svg class="chev" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 0 16 7v5L8 5 0 12V7Z"/></svg>';
+
+// One set of line icons
+const ICONS = {
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.5"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  open: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+  pin: '<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 function generalLine(clan) {
   return clan?.general ? `<span class="general">${CROWN}War General <b>${esc(clan.general)}</b></span>` : "";
 }
-const generalTag = `<span class="gtag">${CROWN}General</span>`;
+const generalTag = `<span title="War General">${CROWN}</span>`;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -86,8 +104,6 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 
 // ---------- light / dark theme ----------
 // The first visit follows the device setting; after that the visitor's choice is remembered.
-const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z"/></svg>';
 const currentTheme = () => document.documentElement.dataset.theme || "dark";
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
@@ -97,7 +113,7 @@ function setTheme(t) {
 }
 function paintThemeBtn(b) {
   const light = currentTheme() === "light";
-  b.innerHTML = light ? MOON : SUN;
+  b.innerHTML = icon(light ? "moon" : "sun");
   b.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
   b.title = b.getAttribute("aria-label");
 }

@@ -23,15 +23,15 @@
 <meta property="og:image" content="/icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lilita+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main class="wrap wide">
   <header class="top">
-    <h1 class="display">Avengers <span>CWL</span></h1>
+    <h1 class="display">Avengers CWL</h1>
     <span class="offline" id="offline" hidden>Offline</span>
-    <button class="icon-btn" id="install" type="button" aria-label="Install app" title="Install app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
+    <button class="icon-btn" id="install" type="button" aria-label="Install app" title="Install app" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
     <button class="theme-btn" type="button"></button>
   </header>
 
@@ -39,9 +39,9 @@
   <section class="mine" id="mine" hidden></section>
 
   <label class="search" id="searchBox">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Find your name" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find your name">
-    <button class="clear" id="clear" type="button" aria-label="Clear">×</button>
+    <button class="clear" id="clear" type="button" aria-label="Clear"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </label>
 
   <!-- phone: clan cards + one list at a time -->
@@ -64,8 +64,8 @@
 </main>
 
 <div class="tip-bg" id="tip" hidden><div class="tip" role="dialog" aria-modal="true" aria-label="Install app">
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>Share</div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>Add to Home Screen</div>
+  <div><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>Share</div>
+  <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>Add to Home Screen</div>
 </div></div>
 
 <script src="/common.js"></script>
@@ -84,15 +84,12 @@ const people = (id) => data?.clans?.[id]?.players || [];
 const clanOf = (id) => CLANS.find((c) => c.id === id);
 const norm = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const ui = (n, cls = "") => `<img class="${cls}" src="/assets/ui/${n}.webp" alt="" width="64" height="64">`;
-const PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6Z"/></svg>';
-const OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>';
-const userIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6Z"/></svg>';
 
 function clanCard(c, tag = "button") {
   const d = data?.clans?.[c.id];
-  const on = tag === "div" || c.id === current;
+  const on = tag === "button" && c.id === current;
   return `<${tag} class="clan ${on ? "on" : ""}" style="--c:${c.color}" ${tag === "button" ? `data-id="${c.id}" aria-pressed="${on}"` : ""}>
-    ${clanHead(c)}
+    ${clanHead(c)}${on && tag === "button" ? CHEVRON : ""}
     <span class="meta">${cwlBadge(d?.cwl)}${cardScore(c.id)}</span>
   </${tag}>`;
 }
@@ -116,13 +113,13 @@ function renderMine() {
   $("mine").hidden = !mine.length;
   $("mine").innerHTML = mine.map((m, i) => {
     const at = locate(m);
-    if (!at) return `<div class="me none"><span class="me-go"><span class="me-txt"><b>${esc(m.name)}</b><span>Not picked yet</span></span></span><button class="me-x" data-x="${i}" aria-label="Remove ${esc(m.name)}">×</button></div>`;
+    if (!at) return `<div class="me none"><span class="me-go"><span class="me-txt"><b>${esc(m.name)}</b><span>Not picked yet</span></span></span><button class="me-x" data-x="${i}" aria-label="Remove ${esc(m.name)}">${icon("x")}</button></div>`;
     const { p, c } = at, tag = data.clans[c.id].tag;
     return `<div class="me" style="--c:${c.color}">
       <button class="me-go" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
         <span class="me-txt"><b>${esc(p.name)}</b><span class="me-clan display">${esc(c.name)}</span></span>${warChip(c.id, p)}</button>
       ${tag && !p.joined ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">Join</a>` : p.joined ? statusDot(p) : ""}
-      <button class="me-x" data-x="${i}" aria-label="Remove ${esc(p.name)}">×</button>
+      <button class="me-x" data-x="${i}" aria-label="Remove ${esc(p.name)}">${icon("x")}</button>
     </div>`;
   }).join("");
 }
@@ -139,21 +136,25 @@ function timeLeft(ms) {
 function cardScore(id) {
   const w = live[id];
   if (w?.state === "inWar") return `<span class="count score">${ui("star")}${w.us.stars}–${w.them.stars}</span>`;
-  return `<span class="count">${userIcon}${people(id).length}</span>`;
+  return `<span class="count">${icon("users")}${people(id).length}</span>`;
 }
 function warCard(id) {
   const w = live[id];
   if (!w) return "";
   const prep = w.state === "preparation", over = !prep && w.state !== "inWar";
-  const mid = over ? `<b class="res ${warResult(w).toLowerCase()}">${warResult(w)}</b>`
-    : `<b class="clock">${ui(prep ? "shield" : "clock")}<span data-until="${prep ? w.start : w.end}">${timeLeft((prep ? w.start : w.end) - Date.now())}</span></b>`;
-  const badge = /^https:\/\/[\w.-]+\.clashofclans\.com\//.test(w.them.badge) ? `<img class="crest" src="${esc(w.them.badge)}" alt="" width="70" height="70">` : "";
-  const nums = (x) => prep ? "" : `<b class="stars">${ui("star")}${x.stars}</b><small>${x.pct}%</small><small>${ui("sword")}${x.attacks}/${w.size}</small>`;
-  return `<div class="war ${prep ? "prep" : over ? "over" : "on"}">
-    <div class="war-top"><span class="round">${prep ? "" : over ? "" : '<i class="pulse"></i>'}Round ${w.round}</span>${mid}</div>
-    <div class="war-vs"><span class="side"><img class="crest" src="/assets/clans/${id}.png" alt="" width="70" height="70">${nums(w.us)}</span>
-      ${ui("attack", "vs")}<span class="side them">${nums(w.them)}${badge}</span></div>
-    <div class="war-opp">${esc(w.them.name)}</div>
+  const until = prep ? w.start : w.end;
+  const right = over ? `<b class="res ${warResult(w).toLowerCase()}">${warResult(w)}</b>`
+    : `<span class="clock">${ui(prep ? "shield" : "clock")}<span data-until="${until}">${timeLeft(until - Date.now())}</span></span>`;
+  const theirs = /^https:\/\/[\w.-]+\.clashofclans\.com\//.test(w.them.badge) ? `<img class="crest" src="${esc(w.them.badge)}" alt="" width="70" height="70">` : "<span></span>";
+  const stars = (n) => (prep ? "" : `<span class="stars">${ui("star")}${n}</span>`);
+  const nums = (x) => `<span><span>${ui("sword")}${x.attacks}/${w.size}</span><span>${x.pct}%</span></span>`;
+  const total = w.us.stars + w.them.stars;
+  return `<div class="war ${over ? "over" : ""}">
+    <div class="war-top"><span class="round">${prep || over ? "" : '<i class="pulse"></i>'}Round ${w.round}</span>${right}</div>
+    <div class="war-vs"><img class="crest" src="/assets/clans/${id}.png" alt="" width="160" height="160">${stars(w.us.stars)}${ui("attack", "vs")}${stars(w.them.stars)}${theirs}</div>
+    ${prep ? "" : `<div class="share" role="img" aria-label="${w.us.stars} stars to ${w.them.stars}"><i style="width:${total ? (w.us.stars / total) * 100 : 50}%"></i></div>`}
+    <div class="war-names"><span>${esc(clanOf(id).name)}</span><span>${esc(w.them.name)}</span></div>
+    ${prep ? "" : `<div class="war-sub">${nums(w.us)}${nums(w.them)}</div>`}
   </div>`;
 }
 // a player's attack this round: stars, still to attack, or missed. Nothing if they aren't in the line-up.
@@ -171,25 +172,24 @@ setInterval(() => document.querySelectorAll("[data-until]").forEach((el) => (el.
 // withClan: the short version used in search results
 function playerRow(p, c, withClan) {
   const tag = isGeneral(data?.clans?.[c.id], p) ? generalTag : "";
-  return `${statusDot(p)}${thIcon(p.th)}<span class="name"><span class="nm-line"><span class="nm-txt">${esc(p.name)}</span>${tag}</span>${withClan ? `<span class="sub">${esc(c.name)}</span>` : ""}</span>${withClan ? "" : warChip(c.id, p)}${leagueIcon(p.league)}`;
+  return `${statusDot(p)}${thIcon(p.th)}<span class="name"><span class="nm-line"><span class="nm-txt">${esc(p.name)}</span>${tag}${!withClan && isMine(p) ? CHEVRON : ""}</span>${withClan ? `<span class="sub">${esc(c.name)}</span>` : ""}</span>${withClan ? "" : warChip(c.id, p)}${leagueIcon(p.league)}`;
 }
-const pinBtn = (p, short) => `<button class="pin ${isMine(p) ? "on" : ""}" data-pin="${esc(p.id)}" aria-pressed="${isMine(p)}">${PIN}${short || isMine(p) ? "Me" : "That's me"}</button>`;
+const pinBtn = (p, short) => `<button class="pin ${isMine(p) ? "on" : ""}" data-pin="${esc(p.id)}" aria-pressed="${isMine(p)}" ${short ? `aria-label="That's me: ${esc(p.name)}" title="That's me"` : ""}>${icon("pin")}${short ? "" : "That's me"}</button>`;
 function openBtn(id) {
   const tag = data?.clans?.[id]?.tag;
-  return tag ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">${OPEN}Open clan</a>` : "";
+  return tag ? `<a class="open-btn" href="${clanLink(tag)}" target="_blank" rel="noopener">${icon("open")}Open clan</a>` : "";
 }
 
 function listHtml(c, flashId) {
   const list = orderedPlayers(data?.clans?.[c.id]);
   return list.length
-    ? list.map((p, i) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" style="--i:${Math.min(i, 12)}" data-pid="${esc(p.id)}">${playerRow(p, c)}</li>`).join("")
+    ? list.map((p) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" data-pid="${esc(p.id)}">${playerRow(p, c)}</li>`).join("")
     : `<li class="empty">Roster coming soon</li>`;
 }
 
 // phone list. anim: "in" (fade up), "left"/"right" (slide in from that side), or none
 function renderList(flashId, anim) {
   const c = clanOf(current);
-  document.documentElement.style.setProperty("--accent", c.color);
   $("clanView").style.setProperty("--c", c.color);
   $("head").innerHTML = `<div class="lh"><h2 class="display">${esc(c.name)}</h2>${openBtn(current)}</div>${generalLine(data?.clans?.[current])}${warCard(current)}`;
   $("list").innerHTML = listHtml(c, flashId);
@@ -268,7 +268,7 @@ function renderSearch() {
     html += `<div class="you" style="--c:${c.color}">
       <button class="you-top" data-clan="${c.id}" data-pid="${esc(p.id)}"><img class="crest" src="/assets/clans/${c.id}.png" alt="" width="160" height="160">
         <span class="you-txt"><span class="you-k">You're in</span><span class="you-n display">${esc(c.name)}</span>${cwlBadge(data.clans[c.id]?.cwl)}${generalLine(data.clans[c.id])}</span>
-        <span class="go">›</span></button>
+        ${icon("right")}</button>
       <div class="row">${playerRow(p, c)}</div>
       <div class="you-act">${pinBtn(p)}${openBtn(c.id)}</div>
     </div>`;
@@ -324,7 +324,7 @@ async function load(first) {
     if (changed) show(first);
   } else if (!data) {
     renderClans();
-    const msg = `<li class="empty">Couldn't load the roster. Pull down to refresh.</li>`;
+    const msg = `<li class="empty">Couldn't load the roster</li>`;
     $("list").innerHTML = msg;
     $("board").innerHTML = `<ul class="list" style="grid-column:1/-1">${msg}</ul>`;
     return;
@@ -375,7 +375,6 @@ $("tip").addEventListener("click", () => { $("tip").hidden = true; });
 // show the last roster straight away, then get the latest
 data = store.get("cwl-data");
 if (data?.clans) show(true); else { data = null; renderClans(); }
-document.documentElement.style.setProperty("--accent", clanOf(current).color);
 load(true);
 </script>
 </body>
