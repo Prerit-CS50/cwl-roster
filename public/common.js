@@ -33,11 +33,13 @@ const armyName = (id) => ARMIES.find((a) => a[0] === id)?.[1] || "";
 // so the league sets the stars, and how the base held there moves it half a star at most.
 //   Legend I and II = 5, Legend III = 4.5, Electro = 4, Dragon = 3.5, then half a star less for each league below.
 //   Worldwide, a base stops a 3-star about half the time. 70% or more is strong (+0.5), under 40% is weak (-0.5).
-function defenseRating(league, ranked) {
+//   Town Hall buff: TH19 +1, TH18 +0.5. Never more than 5 stars.
+function defenseRating(league, ranked, th) {
   if (!league) return 0;
   const base = league >= 35 ? 5 : league === 34 ? 4.5 : 4 - (10 - Math.floor((league - 1) / 3)) / 2;
   const held = ranked?.n >= 8 ? ranked.held / ranked.n : 0.5; // too few battles: league only
-  return Math.min(5, Math.max(1, base + (held >= 0.7 ? 0.5 : held < 0.4 ? -0.5 : 0)));
+  const buff = th >= 19 ? 1 : th === 18 ? 0.5 : 0;
+  return Math.min(5, Math.max(1, base + (held >= 0.7 ? 0.5 : held < 0.4 ? -0.5 : 0) + buff));
 }
 
 // Sceneries: everyone has Classic until an admin picks another

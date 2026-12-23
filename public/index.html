@@ -377,7 +377,7 @@ function drawProfile() {
   const L = leagueOf(p.league);
   const heroes = (d?.heroes || []).filter((h) => h.name in HEROES).sort((a, b) => Object.keys(HEROES).indexOf(a.name) - Object.keys(HEROES).indexOf(b.name));
   const cwl = w?.cwl;
-  const def = defenseRating(p.league, d?.ranked);
+  const def = defenseRating(p.league, d?.ranked, p.th);
   const old = $("profile").querySelector(".pro"), top = old?.scrollTop || 0;
   $("profile").innerHTML = `<div class="pro-bg"><div class="pro ${old ? "still" : ""}" role="dialog" aria-modal="true" aria-label="${esc(shownName(p))}" style="--c:${c.color}">
     <img class="pro-scene" src="${sceneUrl(p.scene)}" alt="" onerror="this.onerror=null;this.src='${sceneUrl()}'">
