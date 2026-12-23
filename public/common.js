@@ -48,23 +48,8 @@ function starsHtml(n) {
   return `<span class="rate" role="img" aria-label="${n} out of 5">${[1, 2, 3, 4, 5].map((i) => `<span><img src="/assets/ui/star_empty.webp" alt=""><i style="width:${Math.max(0, Math.min(1, n - i + 1)) * 100}%"><img src="/assets/ui/star.webp" alt=""></i></span>`).join("")}</span>`;
 }
 
-// Some game names are made only of invisible characters: show the player tag instead.
-// There are too many such characters to list, so unusual names are drawn once off-screen to see if anything shows.
-const visibleNames = new Map();
-function isVisible(name) {
-  if (/[a-z0-9]/i.test(name)) return true;
-  if (visibleNames.has(name)) return visibleNames.get(name);
-  let seen = !!name.trim();
-  try {
-    const c = document.createElement("canvas"); c.width = 400; c.height = 40;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.font = "24px Inter, system-ui, sans-serif"; x.textBaseline = "middle"; x.fillText(name, 4, 20);
-    seen = x.getImageData(0, 0, 400, 40).data.some((v, i) => i % 4 === 3 && v > 40);
-  } catch {}
-  visibleNames.set(name, seen);
-  return seen;
-}
-const shownName = (p) => (isVisible(String(p.name || "")) ? p.name : p.tag || "?");
+// Names show exactly as they are in the game, even invisible ones
+const shownName = (p) => p.name;
 
 // War General: stored as a name; matches the rostered player with the same name
 const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
