@@ -24,9 +24,19 @@ function sortPlayers(list) {
     (b.th - a.th) || ((b.league || 0) - (a.league || 0)) || a.name.localeCompare(b.name));
 }
 
-// The armies an admin can give a player. Keep the ids: they're what is saved.
-const ARMIES = [["fireball_minions", "Fireball Minions"], ["bowlers", "Bowlers"], ["throwers", "Throwers"], ["lavaloon", "Lavaloon"], ["hydra", "Hydra"],
-  ["pekka_titans", "P.E.K.K.A Titans"], ["root_riders", "Root Riders"], ["yeti_smash", "Yeti Smash"], ["others", "Others"]];
+// The armies an admin can give a player: id, name, icons. Keep the ids: they're what is saved.
+const ARMIES = [
+  ["fireball_minions", "Fireball Minions", ["super_minion", "rocket_balloon"]],
+  ["bowlers", "Bowlers", ["super_bowler", "healer"]],
+  ["throwers", "Throwers", ["thrower", "healer"]],
+  ["lavaloon", "Lavaloon", ["ice_hound", "balloon_squad"]],
+  ["hydra", "Hydra", ["dragons_squad", "inferno_dragon"]],
+  ["pekka_titans", "P.E.K.K.A Titans", ["pekka_titan_squad", "healer"]],
+  ["root_riders", "Root Riders", ["root_rider", "valkyrie"]],
+  ["yeti_smash", "Yeti Smash", ["super_yeti", "ice_golem"]],
+  ["others", "Others", ["barbarian"]],
+];
+const armyPics = (id) => (ARMIES.find((a) => a[0] === id)?.[2] || []).map((t) => `<img src="/assets/army/${t}.webp" alt="" width="96" height="96">`).join("");
 const armyName = (id) => ARMIES.find((a) => a[0] === id)?.[1] || "";
 
 // Defense rating: a rough guide to base strength, from ranked. Rivals in a ranked lobby are in the same league,

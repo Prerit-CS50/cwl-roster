@@ -392,7 +392,7 @@ function drawProfile() {
         ${tile(ui("war"), `3-star attacks in war${w?.attacks ? `: ${w.triples} of ${w.attacks}` : ""}`, get(w?.attacks ? Math.round((w.triples / w.attacks) * 100) + "%" : ""))}
         ${tile(ui("star"), "War stars", get(d?.warStars?.toLocaleString("en")))}
         ${tile('<em class="display">XP</em>', "Experience level", get(d?.xp || ""))}
-        ${p.army ? tile(`<img src="/assets/army/${p.army}.webp" alt="" width="96" height="96">`, "Army", armyName(p.army)) : ""}
+        ${p.army ? tile(`<span class="duo">${armyPics(p.army)}</span>`, "Army", armyName(p.army)) : ""}
       </div>
       ${cwl ? `<div class="pro-cwl"><span title="Clan War League">${ui("cwl")}${new Date(cwl.month + "-15").toLocaleString("en", { month: "short" })}</span>${cwl.wars.map((a) => a ? `<div title="${a.p}%" aria-label="${a.s} stars, ${a.p}%">${[1, 2, 3].map((n) => ui(n <= a.s ? "star" : "star_empty")).join("")}<small>${a.p}%</small></div>` : `<div class="miss" title="Missed" aria-label="Missed">${icon("x")}</div>`).join("")}</div>` : ""}
       ${heroes.length ? `<div class="pro-heroes">${heroes.map((h) => `<div title="${esc(h.name)} ${h.level}/${h.max}"><img src="/assets/heroes/2800000${HEROES[h.name]}.webp" alt="${esc(h.name)}"><b class="display">${h.level}</b><i><u style="width:${(h.level / h.max) * 100}%"></u></i></div>`).join("")}</div>` : ""}

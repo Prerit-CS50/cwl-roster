@@ -102,7 +102,7 @@
   .sheet.wide { max-width: 720px; }
   .sheet .icon-btn { margin: -4px -8px -4px 0; }
   .ed-row { display: flex; align-items: center; gap: 12px; }
-  .ed-row > img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; flex: none; }
+  .ed-row > img, .duo img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; flex: none; }
   .ed-row .field { flex: 1; min-width: 0; }
   .ed { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
   .ed-rate { display: flex; align-items: center; gap: 12px; height: 48px; }
@@ -514,13 +514,13 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet
 
 // a player's profile: attack rating, army and scenery (everything else comes from the game)
 let editing = null;
-const armyPic = (id) => (id ? `/assets/army/${id}.webp` : "/assets/ui/attack.webp");
+const armyPic = (id) => armyPics(id) || '<img src="/assets/ui/attack.webp" alt="">';
 function edit(pid) {
   editing = pid;
   const { p } = find(pid);
   sheet(esc(shownName(p)), `<div class="ed">
     <div class="ed-row" title="Attack rating"><img src="/assets/ui/sword.webp" alt=""><div class="ed-rate" id="edRate" role="group" aria-label="Attack rating"></div></div>
-    <div class="ed-row" title="Army"><img id="edPic" src="${armyPic(p.army)}" alt=""><select class="field" id="edArmy" aria-label="Army"><option value="">Army</option>${ARMIES.map(([id, n]) => `<option value="${id}" ${p.army === id ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div class="ed-row" title="Army"><span class="duo" id="edPic">${armyPic(p.army)}</span><select class="field" id="edArmy" aria-label="Army"><option value="">Army</option>${ARMIES.map(([id, n]) => `<option value="${id}" ${p.army === id ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
     <div><input class="field" id="edQ" type="search" placeholder="Scenery" aria-label="Search sceneries"></div>
     <div class="sc" id="edScenes">${SCENES.map(([id, n]) => `<button type="button" data-scene="${id}" aria-pressed="${(p.scene || CLASSIC) === id}"><img src="${sceneUrl(id, true)}" alt="" loading="lazy" width="320" height="160">${esc(n)}</button>`).join("")}</div>`);
   $("sheetHost").querySelector(".sheet").classList.add("wide");
@@ -544,7 +544,7 @@ $("sheetHost").addEventListener("click", (e) => {
     $("edScenes").querySelectorAll("[data-scene]").forEach((b) => b.setAttribute("aria-pressed", b === s));
   }
 });
-$("sheetHost").addEventListener("change", (e) => { if (e.target.id === "edArmy") { set("army", e.target.value); $("edPic").src = armyPic(e.target.value); }
+$("sheetHost").addEventListener("change", (e) => { if (e.target.id === "edArmy") { set("army", e.target.value); $("edPic").innerHTML = armyPic(e.target.value); }
 });
 $("sheetHost").addEventListener("input", (e) => {
   if (e.target.id !== "edQ") return;
