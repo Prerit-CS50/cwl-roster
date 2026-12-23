@@ -93,6 +93,9 @@ button.clan:active { transform: scale(.98); }
 .row .ic { width: 40px; height: 40px; object-fit: contain; flex: none; display: block; }
 .row .name { flex: 1; min-width: 0; font-weight: 500; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .sub { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ctext); }
+.row[data-scene] { position: relative; isolation: isolate; }
+.row[data-scene]::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 70%; opacity: .6; background: var(--scene) center / cover;
+  -webkit-mask: linear-gradient(90deg, transparent, rgba(0, 0, 0, .5) 50%, #000); mask: linear-gradient(90deg, transparent, rgba(0, 0, 0, .5) 50%, #000); }
 .row.mine-row { background: color-mix(in srgb, var(--c) var(--tint), var(--card)); }
 .list .row.flash { animation: flash 1.6s var(--ease); }
 @keyframes flash { 0%, 40% { background: color-mix(in srgb, var(--c) 28%, var(--card)); } }

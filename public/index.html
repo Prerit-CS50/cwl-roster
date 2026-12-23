@@ -173,6 +173,8 @@ function warChip(id, p) {
 }
 setInterval(() => document.querySelectorAll("[data-until]").forEach((el) => (el.textContent = timeLeft(el.dataset.until - Date.now()))), 20000);
 
+// a faded strip of the player's scenery behind their row (only if an admin picked one)
+const rowScene = (p) => (p.scene ? ` data-scene style="--scene:url(/assets/scenes/row/${esc(p.scene)}.webp)"` : "");
 // withClan: the short version used in search results
 function playerRow(p, c, withClan) {
   const tag = isGeneral(data?.clans?.[c.id], p) ? generalTag : "";
@@ -187,7 +189,7 @@ function openBtn(id) {
 function listHtml(c, flashId) {
   const list = sortPlayers(people(c.id));
   return list.length
-    ? list.map((p) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}" data-pid="${esc(p.id)}" data-open="${c.id}" tabindex="0" role="button">${playerRow(p, c)}</li>`).join("")
+    ? list.map((p) => `<li class="row ${isMine(p) ? "mine-row" : ""} ${p.id === flashId ? "flash" : ""}"${rowScene(p)} data-pid="${esc(p.id)}" data-open="${c.id}" tabindex="0" role="button">${playerRow(p, c)}</li>`).join("")
     : `<li class="empty">Roster coming soon</li>`;
 }
 
@@ -278,7 +280,7 @@ function renderSearch() {
     </div>`;
   }
   if (rest.length) {
-    html += `<div class="list">${rest.map(({ p, c }) => `<div class="row" style="--c:${c.color}"><button class="row-go" data-open="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c, true)}</button>${pinBtn(p, true)}</div>`).join("")}</div>`;
+    html += `<div class="list">${rest.map(({ p, c }) => `<div class="row"${p.scene ? " data-scene" : ""} style="--c:${c.color}${p.scene ? `;--scene:url(/assets/scenes/row/${esc(p.scene)}.webp)` : ""}"><button class="row-go" data-open="${c.id}" data-pid="${esc(p.id)}">${playerRow(p, c, true)}</button>${pinBtn(p, true)}</div>`).join("")}</div>`;
   }
   $("results").innerHTML = html;
 }
