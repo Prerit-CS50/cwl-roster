@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roster Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<script>
+  (function () {
+    var t; try { t = localStorage.getItem("cwl-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="icon" href="/assets/th/th18.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  :root, :root[data-theme="dark"] { --c-bucket: #94a3b8; }
+  :root[data-theme="light"] { --c-bucket: #475569; }
+  .top a, .top .link { color: var(--mute); text-decoration: none; font-size: 14px; padding: 8px 6px; background: none; border: 0; font-weight: 600; white-space: nowrap; }
+  .top a:hover, .top .link:hover { color: var(--text); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 18px; }
+  .field { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); outline: none; font-size: 16px; }
+  .field:focus { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .btn { height: 48px; padding: 0 20px; border-radius: 12px; border: 0; font-weight: 700; background: var(--accent); color: var(--bg); transition: opacity .2s, transform .1s; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.danger { background: #dc2626; color: #fff; }
+  .err { color: #ef4444; font-size: 14px; min-height: 20px; margin-top: 10px; }
+  #login h2 { margin: 0 0 4px; font-size: 22px; }
+  #login p { margin: 0 0 16px; color: var(--mute); }
+  #login form { display: grid; gap: 10px; }
+
+  /* tabs (phone): 4 clan cards + bucket */
+  .clan.bucket .crest-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+  .clan.bucket .crest-ic svg { width: 22px; height: 22px; }
+  .clans .clan.bucket { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; justify-content: space-between; }
+  .clans .clan.bucket .meta { margin: 0; }
+  .count.over { color: #f59e0b; } .count.full { color: #22c55e; }
+
+  /* a column = one clan or the bucket */
+  .cols { display: block; }
+  .col-head { display: grid; gap: 8px; margin: 0 2px 10px; }
+  .col-title { display: flex; align-items: center; gap: 10px; }
+  .col-title .crest { width: 34px; height: 34px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 6px var(--shade)); }
+  .col-title .crest-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+  .col-title .crest-ic svg { width: 19px; height: 19px; }
+  .col-title h2 { margin: 0; font-size: 22px; color: var(--c); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 440px) { .admin .top h1 { font-size: 21px; white-space: nowrap; } .admin .top { gap: 4px; } .admin .top a, .admin .top .link { font-size: 13px; padding: 8px 4px; } }
+  .ctl select, .gen select, .filter { height: 36px; padding: 0 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 14px; font-weight: 600; min-width: 0; }
+  .filter { flex: 1; font-weight: 500; outline: none; }
+  .filter:focus { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .gen { display: flex; align-items: center; gap: 8px; }
+  .gen label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+  .gen .crown { width: 15px; height: 15px; color: var(--c); }
+  .gen select { flex: 1; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); }
+  .seg button { height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-size: 12.5px; font-weight: 600; }
+  .seg button.on { background: color-mix(in srgb, var(--c) 22%, var(--card2)); color: var(--text); }
+  .hint { font-size: 12px; color: var(--mute); }
+
+  .row.edit { gap: 6px; padding: 6px; min-height: 0; }
+  .row.edit.hide { display: none; }
+  .pick { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; border: 1px solid transparent; background: none; padding: 0; }
+  .pick:hover, .pick:focus-visible { background: var(--card2); border-color: var(--line); outline: none; }
+  .name-in { flex: 1; min-width: 0; height: 40px; padding: 0 8px; border-radius: 10px; background: transparent; border: 1px solid transparent; font-weight: 600; font-size: 15.5px; outline: none; }
+  .name-in:hover { border-color: var(--line); }
+  .name-in:focus { background: var(--bg); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .name-in.bad { border-color: #ef4444; background: rgba(239, 68, 68, .08); }
+  .more { flex: none; width: 32px; height: 40px; border: 0; background: none; color: var(--mute); font-size: 20px; border-radius: 10px; }
+  .more:hover { background: var(--card2); }
+  .handle { flex: none; width: 22px; height: 44px; display: grid; place-items: center; color: var(--mute); cursor: grab; touch-action: none; border-radius: 8px; margin-right: -4px; }
+  .handle:active { cursor: grabbing; color: var(--text); }
+  .add { width: 100%; margin-top: 10px; height: 48px; border-radius: var(--radius); border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); background: none; color: var(--c); font-weight: 700; }
+  .add:active { background: var(--card); }
+  #editor { padding-bottom: 90px; }
+
+  /* phone drag-to-reorder */
+  .list.sorting { overflow: visible; }
+  .list.sorting .row { transition: transform .15s ease; user-select: none; -webkit-user-select: none; }
+  .list.sorting .row.dragging { transition: none; position: relative; z-index: 3; background: var(--card2); border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent), 0 14px 30px rgba(0,0,0,.35); }
+
+  /* desktop drag between columns */
+  .row.lifted { opacity: .35; }
+  .row.ins-before { box-shadow: inset 0 3px 0 var(--c); }
+  .list.ins-end { box-shadow: inset 0 -3px 0 var(--c); }
+  .col.drop-on .list { border-color: color-mix(in srgb, var(--c) 70%, transparent); }
+
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); z-index: 5; }
+  .savebar .in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .savebar .msg { flex: 1; min-width: 0; font-size: 14px; color: var(--mute); }
+  .savebar .msg.warn { color: #f59e0b; } .savebar .msg.bad { color: #ef4444; } .savebar .msg.ok { color: #22c55e; }
+
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-width: 560px; margin: 0 auto; max-height: 85dvh; overflow: auto;
+    background: var(--sheet); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  .sheet.open { transform: none; } .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: var(--line2); margin: 0 auto 12px; }
+  .sheet h3 { margin: 0 0 14px; font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+  .opt { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 12px; color: var(--mute); }
+  .opt .ic, .opt .lg-none { width: 48px; height: 48px; object-fit: contain; }
+  .opt.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--text); }
+  .menu { display: grid; gap: 8px; }
+  .menu button { height: 50px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: left; padding: 0 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .menu .mdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .stat { flex: none; width: 26px; height: 44px; display: grid; place-items: center; border: 0; background: none; padding: 0; border-radius: 8px; margin-right: -4px; }
+  .stat:hover { background: var(--card2); }
+  .stat .dot { margin: 0; width: 12px; height: 12px; }
+  .menu .danger { color: #ef4444; }
+  .imp textarea { width: 100%; height: 220px; resize: vertical; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+  .imp p { margin: 0 0 10px; color: var(--mute); font-size: 13.5px; }
+  .imp label.chk { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: 14px; }
+  .imp label.chk input { margin-top: 3px; width: 18px; height: 18px; accent-color: #dc2626; }
+  .imp .btn { width: 100%; }
+  .tag-in { width: 118px; height: 36px; padding: 0 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+  .tag-in:focus { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  #syncBtn:disabled { opacity: .5; cursor: default; }
+  .rep h4 { margin: 18px 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .rep h4:first-child { margin-top: 0; }
+  .rep .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rep .stat-box { padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+  .rep .stat-box b { display: block; font-size: 22px; line-height: 1.1; }
+  .rep .stat-box span { font-size: 12px; color: var(--mute); }
+  .rep .stat-box.g b { color: #22c55e; } .rep .stat-box.r b { color: #ef4444; }
+  .rep .sr { padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); margin-bottom: 8px; display: grid; gap: 8px; }
+  .rep .sr .who { font-weight: 700; } .rep .sr .who .hint { font-weight: 500; margin-left: 6px; }
+  .rep .sr select { height: 38px; border-radius: 10px; padding: 0 10px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; }
+  .rep .sr.done { border-color: rgba(34,197,94,.45); }
+  .rep .ok { color: #22c55e; font-weight: 600; font-size: 14px; }
+  .rep .bad { color: #ef4444; font-size: 14px; }
+  .rep ul { margin: 0; padding-left: 18px; color: var(--mute); font-size: 14px; }
+  .rep .btn { width: 100%; margin-top: 16px; }
+
+  /* ---------- desktop: bucket + 4 clans side by side ---------- */
+  @media (min-width: 1200px) {
+    .wrap.admin { max-width: 1680px; padding: 22px 24px 0; }
+    #tabs { display: none; }
+    .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .col { display: flex; flex-direction: column; max-height: calc(100dvh - 170px); min-height: 0; }
+    .col .list { overflow-y: auto; flex: 0 1 auto; min-height: 60px; }
+    .col .add { flex: none; height: 42px; }
+    .col-title h2 { font-size: 19px; }
+    .pick { width: 40px; height: 40px; }
+    .pick .ic, .pick .lg-none { width: 34px; height: 34px; }
+    .name-in { font-size: 14.5px; padding: 0 6px; }
+    .savebar .in { max-width: 1680px; }
+    #editor { padding-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap admin">
+  <header class="top">
+    <h1 class="display">Roster <span>Admin</span></h1>
+    <button class="link" id="syncBtn" type="button" hidden title="Read the live clan member lists from the game">Sync</button>
+    <button class="link" id="importBtn" type="button" hidden>Import</button>
+    <a href="/" target="_blank" rel="noopener">View roster ↗</a>
+    <button class="theme-btn" type="button"></button>
+  </header>
+
+  <section id="login" class="card" hidden>
+    <h2 class="display">Admin only</h2>
+    <p>Enter the admin password to edit the roster.</p>
+    <form id="loginForm">
+      <input class="field" id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Unlock</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section id="editor" hidden>
+    <nav class="clans" id="tabs"></nav>
+    <div class="cols" id="cols"></div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="in"><span class="msg" id="msg">No changes</span><button class="btn" id="save" disabled>Save</button></div>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><h3 class="display" id="sheetTitle"></h3><div id="sheetBody"></div></div>
+
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const GRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+const INBOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>';
+const BUCKET = { id: "bucket", name: "Bucket", color: "var(--c-bucket)" };
+const COLS = [BUCKET, ...CLANS];
+
+let password = "";
+let state = null;       // what's on screen: { updated, clans, bucket }
+let savedJSON = "";     // what's on the server
+let current = CLANS[0].id;
+let filter = "";        // bucket search
+let sheetPick = null;
+let message = null;     // { text, kind } shown in the save bar
+
+try { password = sessionStorage.getItem("cwl-admin") || ""; } catch {}
+const colOf = (id) => COLS.find((c) => c.id === id);
+const players = (id) => (id === "bucket" ? state.bucket : state.clans[id].players);
+const isCustom = (id) => id !== "bucket" && state.clans[id].order === "custom";
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+const snapshot = () => JSON.stringify({ clans: state.clans, bucket: state.bucket });
+const dirty = () => state && snapshot() !== savedJSON;
+const norm = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const desktop = matchMedia("(min-width: 1200px)");
+const findPlayer = (pid) => {
+  for (const c of COLS) { const p = players(c.id).find((x) => x.id === pid); if (p) return { p, col: c.id }; }
+  return null;
+};
+
+async function api(method, path, body) {
+  const r = await fetch("/api/" + path, {
+    method, cache: "no-store",
+    headers: { "content-type": "application/json", "x-admin-password": password },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, data };
+}
+
+// ---------- login ----------
+function showLogin(err = "") {
+  $("login").hidden = false; $("editor").hidden = true; $("savebar").hidden = true; $("importBtn").hidden = true; $("syncBtn").hidden = true;
+  $("loginErr").textContent = err;
+  $("pw").focus();
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  password = $("pw").value;
+  $("loginErr").textContent = "Checking…";
+  const r = await api("POST", "login");
+  if (!r.ok) { password = ""; return showLogin(r.data.error || "Couldn't reach the server."); }
+  try { sessionStorage.setItem("cwl-admin", password); } catch {}
+  $("pw").value = "";
+  openEditor();
+});
+
+async function openEditor() {
+  const r = await api("GET", "admin");
+  if (!r.ok) return showLogin(r.data.error || "Couldn't load the roster.");
+  state = r.data;
+  prepare();
+  savedJSON = snapshot();
+  $("login").hidden = true; $("editor").hidden = false; $("savebar").hidden = false; $("importBtn").hidden = false; $("syncBtn").hidden = false;
+  render();
+}
+
+// Put players in the order they'll show (bucket and auto clans sorted; custom clans as set)
+function prepare() {
+  state.bucket ||= [];
+  for (const c of CLANS) {
+    const clan = state.clans[c.id];
+    clan.order = clan.order === "custom" ? "custom" : "auto";
+    clan.general ||= "";
+  }
+  for (const c of COLS) sortIfAuto(c.id);
+}
+function sortIfAuto(id) {
+  if (isCustom(id)) return;
+  const list = players(id);
+  list.splice(0, list.length, ...sortPlayers(list));
+}
+
+// ---------- rendering ----------
+function countHtml(id) {
+  const n = players(id).length;
+  if (id === "bucket") return `<span class="count">${n} player${n === 1 ? "" : "s"}</span>`;
+  const cls = n > ROSTER_SIZE ? "over" : n === ROSTER_SIZE ? "full" : "";
+  return `<span class="count ${cls}">${n}/${ROSTER_SIZE}</span>`;
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = CLANS.map((c) => `
+    <button class="clan ${c.id === current ? "on" : ""}" style="--c:${c.color}" data-id="${c.id}">
+      ${clanHead(c)}<span class="meta">${cwlBadge(state.clans[c.id].cwl)}${countHtml(c.id)}</span>
+    </button>`).join("") + `
+    <button class="clan bucket ${current === "bucket" ? "on" : ""}" style="--c:${BUCKET.color}" data-id="bucket">
+      <span class="head"><span class="crest-ic">${INBOX}</span><span class="nm display">Bucket</span></span>
+      <span class="meta">${countHtml("bucket")}</span>
+    </button>`;
+}
+
+function generalSelect(id) {
+  const gen = state.clans[id].general || "";
+  const names = [...new Set(players(id).map((p) => p.name.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const missing = gen && !names.some((n) => sameName(n, gen));
+  return `<label for="gen-${id}">${CROWN}War General</label>
+    <select id="gen-${id}" class="gen-sel">
+      <option value="" ${gen ? "" : "selected"}>None</option>
+      ${missing ? `<option value="${esc(gen)}" selected>${esc(gen)} (not in roster)</option>` : ""}
+      ${names.map((n) => `<option value="${esc(n)}" ${sameName(n, gen) ? "selected" : ""}>${esc(n)}</option>`).join("")}
+    </select>`;
+}
+
+function headHtml(id) {
+  const c = colOf(id);
+  if (id === "bucket") {
+    return `<div class="col-title"><span class="crest-ic">${INBOX}</span><h2 class="display">Bucket</h2>${countHtml(id)}</div>
+      <div class="ctl"><input class="filter" type="search" placeholder="Search bucket" value="${esc(filter)}" aria-label="Search bucket"></div>
+      <div class="hint">Not shown on the public page. Sorted by Town Hall.</div>`;
+  }
+  const clan = state.clans[id], custom = isCustom(id);
+  return `<div class="col-title"><img class="crest" src="/assets/clans/${id}.png" alt="" width="160" height="160"><h2 class="display">${esc(c.name)}</h2>${countHtml(id)}</div>
+    <div class="ctl">
+      <select class="cwl-sel" aria-label="CWL league">${CWL_LEAGUES.map((l) => `<option ${l === clan.cwl ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <input class="tag-in" value="${esc(clan.tag || "")}" placeholder="#CLANTAG" maxlength="16" spellcheck="false" autocapitalize="characters" aria-label="In-game clan tag" title="In-game clan tag, used by Sync">
+      <div class="seg" role="group" aria-label="Player order"><button data-order="auto" class="${custom ? "" : "on"}">Auto</button><button data-order="custom" class="${custom ? "on" : ""}">Custom</button></div>
+    </div>
+    <div class="gen">${generalSelect(id)}</div>`;
+}
+
+function rowHtml(id, p) {
+  const desk = desktop.matches;
+  const showHandle = desk || isCustom(id);
+  return `<li class="row edit" data-pid="${esc(p.id)}">
+    ${showHandle ? `<span class="handle" ${desk ? 'draggable="true"' : ""} title="${desk ? "Drag to move" : "Drag to reorder"}">${GRIP}</span>` : ""}
+    ${id === "bucket" ? "" : `<button class="stat" data-act="joined" title="${p.joined ? "In the clan: tap to mark not joined" : "Not in the clan yet: tap to mark joined"}">${statusDot(p)}</button>`}
+    <button class="pick" data-act="th" title="Town Hall">${thIcon(p.th)}</button>
+    <input class="name-in" value="${esc(p.name)}" maxlength="30" placeholder="Player name" aria-label="Player name">
+    <button class="pick" data-act="league" title="League">${leagueIcon(p.league)}</button>
+    <button class="more" data-act="more" aria-label="More">⋯</button>
+  </li>`;
+}
+
+function listHtml(id) {
+  const list = players(id);
+  if (!list.length) return `<li class="empty">${id === "bucket" ? "Bucket is empty. Use Import to add players." : "No players yet"}</li>`;
+  return list.map((p) => rowHtml(id, p)).join("");
+}
+
+function colHtml(id) {
+  const c = colOf(id);
+  return `<section class="col" data-col="${id}" style="--c:${c.color}">
+    <div class="col-head">${headHtml(id)}</div>
+    <ul class="list" data-list="${id}">${listHtml(id)}</ul>
+    <button class="add" type="button">+ Add player</button>
+  </section>`;
+}
+
+function render() {
+  for (const c of COLS) sortIfAuto(c.id);
+  const ids = desktop.matches ? COLS.map((c) => c.id) : [current];
+  document.documentElement.style.setProperty("--accent", colOf(desktop.matches ? CLANS[0].id : current).color);
+  // keep each column's scroll position on desktop
+  const scrolls = {};
+  document.querySelectorAll(".col .list").forEach((l) => (scrolls[l.dataset.list] = l.scrollTop));
+  renderTabs();
+  $("cols").innerHTML = ids.map(colHtml).join("");
+  document.querySelectorAll(".col .list").forEach((l) => { if (scrolls[l.dataset.list]) l.scrollTop = scrolls[l.dataset.list]; });
+  applyFilter();
+  markNames();
+}
+desktop.addEventListener("change", () => state && render());
+
+function applyFilter() {
+  const list = document.querySelector('.list[data-list="bucket"]');
+  if (!list) return;
+  const q = norm(filter);
+  list.querySelectorAll(".row.edit").forEach((row) => {
+    const p = state.bucket.find((x) => x.id === row.dataset.pid);
+    row.classList.toggle("hide", !!q && !(p && (norm(p.name).includes(q) || `th${p.th}` === q.replace(/\s/g, ""))));
+  });
+}
+
+function dupNames() {
+  const seen = new Map();
+  for (const c of COLS) for (const p of players(c.id)) {
+    const k = norm(p.name);
+    if (k) seen.set(k, (seen.get(k) || 0) + 1);
+  }
+  return new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
+}
+
+function markNames() {
+  const dups = dupNames();
+  document.querySelectorAll(".row.edit").forEach((row) => {
+    const found = findPlayer(row.dataset.pid);
+    if (!found) return;
+    const { p } = found;
+    const input = row.querySelector(".name-in");
+    const isDup = dups.has(norm(p.name));
+    input.classList.toggle("bad", isDup || (message?.kind === "bad" && !p.name.trim()));
+    input.title = isDup ? "This name is in the roster more than once" : "";
+  });
+  updateBar();
+}
+
+function updateBar() {
+  const d = dirty();
+  $("save").disabled = !d;
+  const dups = dupNames().size;
+  let text = d ? "Unsaved changes" : "All saved", kind = d ? "" : "ok";
+  if (dups) { text = `${dups} name${dups > 1 ? "s are" : " is"} listed twice`; kind = "warn"; }
+  if (message) { text = message.text; kind = message.kind; }
+  $("msg").textContent = text;
+  $("msg").className = "msg " + kind;
+}
+
+// ---------- editing ----------
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest(".clan");
+  if (!b) return;
+  current = b.dataset.id;
+  render();
+});
+
+const colIdOf = (el) => el.closest(".col")?.dataset.col;
+
+$("cols").addEventListener("input", (e) => {
+  const id = colIdOf(e.target);
+  if (e.target.classList.contains("filter")) { filter = e.target.value; applyFilter(); return; }
+  if (!e.target.classList.contains("name-in")) return;
+  const p = players(id).find((x) => x.id === e.target.closest(".row").dataset.pid);
+  const wasGeneral = id !== "bucket" && isGeneral(state.clans[id], p);
+  p.name = e.target.value;
+  if (wasGeneral && p.name.trim()) state.clans[id].general = p.name.trim(); // renaming the general keeps them general
+  message = null;
+  markNames();
+});
+
+$("cols").addEventListener("change", (e) => {
+  const id = colIdOf(e.target);
+  if (e.target.classList.contains("name-in")) {
+    if (id !== "bucket") e.target.closest(".col").querySelector(".gen").innerHTML = generalSelect(id);
+    return;
+  }
+  if (e.target.classList.contains("tag-in")) { state.clans[id].tag = e.target.value.trim().toUpperCase(); e.target.value = state.clans[id].tag; message = null; updateBar(); }
+  if (e.target.classList.contains("cwl-sel")) { state.clans[id].cwl = e.target.value; message = null; renderTabs(); updateBar(); }
+  if (e.target.classList.contains("gen-sel")) { state.clans[id].general = e.target.value; message = null; updateBar(); }
+});
+
+$("cols").addEventListener("click", (e) => {
+  const id = colIdOf(e.target);
+  if (!id) return;
+
+  const ord = e.target.closest("[data-order]");
+  if (ord) {
+    const clan = state.clans[id];
+    if (ord.dataset.order === clan.order) return;
+    clan.players = sortPlayers(clan.players); // custom starts from the auto order; auto re-sorts
+    clan.order = ord.dataset.order;
+    message = null;
+    return render();
+  }
+
+  if (e.target.closest(".add")) {
+    const p = { id: newId(), name: "", th: 19, league: "" };
+    players(id).push(p);
+    if (id === "bucket") { filter = ""; }
+    message = null;
+    render();
+    const input = document.querySelector(`.row[data-pid="${p.id}"] .name-in`);
+    input?.scrollIntoView({ block: "center", behavior: "smooth" });
+    input?.focus({ preventScroll: true });
+    return;
+  }
+
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const list = players(id);
+  const p = list.find((x) => x.id === b.closest(".row").dataset.pid);
+  if (b.dataset.act === "joined") {
+    p.joined = !p.joined;
+    message = null;
+    return render();
+  }
+  if (b.dataset.act === "th") {
+    openSheet(`Town Hall · ${p.name || "player"}`, colOf(id).color, `<div class="grid">${TOWNHALLS.map((t) =>
+      `<button class="opt ${t === p.th ? "on" : ""}" data-v="${t}">${thIcon(t)}TH${t}</button>`).join("")}</div>`,
+      (v) => { p.th = Number(v); });
+  }
+  if (b.dataset.act === "league") {
+    openSheet(`League · ${p.name || "player"}`, colOf(id).color, `<div class="grid">
+      <button class="opt ${!p.league ? "on" : ""}" data-v="">${leagueIcon("")}None</button>
+      ${LEAGUES.slice().reverse().map((l) => `<button class="opt ${l.id === p.league ? "on" : ""}" data-v="${l.id}">${leagueIcon(l.id)}${esc(l.name)}</button>`).join("")}</div>`,
+      (v) => { p.league = v; });
+  }
+  if (b.dataset.act === "more") {
+    const i = list.indexOf(p);
+    const reorder = isCustom(id) ? `
+      ${i > 0 ? `<button data-v="up">↑ Move up</button>` : ""}
+      ${i < list.length - 1 ? `<button data-v="down">↓ Move down</button>` : ""}` : "";
+    const targets = COLS.filter((x) => x.id !== id).map((x) => {
+      const n = players(x.id).length;
+      const extra = x.id === "bucket" ? "" : ` <span class="hint">${n}/${ROSTER_SIZE}</span>`;
+      return `<button data-v="move:${x.id}" style="--c:${x.color}"><span class="mdot"></span>${x.id === "bucket" ? "Back to bucket" : `Move to ${esc(x.name)}`}${extra}</button>`;
+    }).join("");
+    openSheet(p.name || "Player", colOf(id).color, `<div class="menu">${reorder}${targets}
+      <button data-v="remove" class="danger">Remove completely</button></div>`,
+      (v) => {
+        const at = list.indexOf(p);
+        if (v === "up") { list.splice(at, 1); list.splice(at - 1, 0, p); }
+        else if (v === "down") { list.splice(at, 1); list.splice(at + 1, 0, p); }
+        else if (v.startsWith("move:")) movePlayer(p.id, v.slice(5));
+        else if (v === "remove") list.splice(at, 1);
+      });
+  }
+});
+
+// Move a player to another column. index: position in a custom-order clan (default: end)
+function movePlayer(pid, to, index) {
+  const found = findPlayer(pid);
+  if (!found) return;
+  const from = players(found.col);
+  const at = from.indexOf(found.p);
+  from.splice(at, 1);
+  const dest = players(to);
+  if (to === found.col && index > at) index--; // same list: account for the removed row
+  if (index == null || index > dest.length) index = dest.length;
+  if (to !== found.col) found.p.joined = false; // moved to a different clan: not joined there yet
+  dest.splice(index, 0, found.p);
+  message = null;
+}
+
+// ---------- phone: drag to reorder (custom order only) ----------
+let drag = null;
+$("cols").addEventListener("pointerdown", (e) => {
+  const handle = e.target.closest(".handle");
+  if (!handle || desktop.matches) return;
+  e.preventDefault();
+  const listEl = handle.closest(".list");
+  const row = handle.closest(".row");
+  const rows = [...listEl.querySelectorAll(".row.edit")];
+  const tops = rows.map((r) => { const b = r.getBoundingClientRect(); return { mid: b.top + scrollY + b.height / 2, h: b.height }; });
+  const from = rows.indexOf(row);
+  drag = { listEl, id: colIdOf(row), row, rows, tops, from, to: from, startY: e.pageY, pointer: e.pointerId };
+  handle.setPointerCapture(e.pointerId);
+  row.classList.add("dragging");
+  listEl.classList.add("sorting");
+});
+$("cols").addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.pointer) return;
+  const { row, rows, tops, from } = drag;
+  const dy = e.pageY - drag.startY;
+  row.style.transform = `translateY(${dy}px)`;
+  const centre = tops[from].mid + dy;
+  let to = from;
+  while (to > 0 && centre < tops[to - 1].mid) to--;
+  while (to < rows.length - 1 && centre > tops[to + 1].mid) to++;
+  drag.to = to;
+  const h = tops[from].h;
+  rows.forEach((r, i) => {
+    if (r === row) return;
+    const shift = from < to && i > from && i <= to ? -h : to < from && i >= to && i < from ? h : 0;
+    r.style.transform = shift ? `translateY(${shift}px)` : "";
+  });
+  if (e.clientY < 70) scrollBy(0, -10);
+  else if (e.clientY > innerHeight - 120) scrollBy(0, 10);
+});
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.pointer)) return;
+  const { from, to, rows, row, listEl, id } = drag;
+  drag = null;
+  rows.forEach((r) => (r.style.transform = ""));
+  row.classList.remove("dragging");
+  listEl.classList.remove("sorting");
+  if (from !== to) {
+    const list = players(id);
+    const [p] = list.splice(from, 1);
+    list.splice(to, 0, p);
+    message = null;
+    render();
+  }
+}
+$("cols").addEventListener("pointerup", endDrag);
+$("cols").addEventListener("pointercancel", endDrag);
+
+// ---------- desktop: drag players between the bucket and clans ----------
+let dnd = null;
+function clearMarks() {
+  document.querySelectorAll(".ins-before").forEach((el) => el.classList.remove("ins-before"));
+  document.querySelectorAll(".ins-end").forEach((el) => el.classList.remove("ins-end"));
+  document.querySelectorAll(".drop-on").forEach((el) => el.classList.remove("drop-on"));
+}
+// where in a list the pointer is: the row to insert before, or null for the end
+function dropSpot(listEl, y) {
+  const rows = [...listEl.querySelectorAll(".row.edit:not(.hide):not(.lifted)")];
+  return rows.find((r) => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; }) || null;
+}
+$("cols").addEventListener("dragstart", (e) => {
+  const handle = e.target.closest?.(".handle");
+  if (!handle) return;
+  const row = handle.closest(".row");
+  dnd = { pid: row.dataset.pid, from: colIdOf(row) };
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", dnd.pid);
+  e.dataTransfer.setDragImage(row, 20, 20);
+  requestAnimationFrame(() => row.classList.add("lifted"));
+});
+$("cols").addEventListener("dragover", (e) => {
+  if (!dnd) return;
+  const col = e.target.closest(".col");
+  if (!col) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  clearMarks();
+  col.classList.add("drop-on");
+  const id = col.dataset.col;
+  // only custom-order clans care where you drop; everywhere else it gets sorted
+  if (!isCustom(id)) return;
+  const listEl = col.querySelector(".list");
+  const before = dropSpot(listEl, e.clientY);
+  if (before) before.classList.add("ins-before"); else listEl.classList.add("ins-end");
+});
+$("cols").addEventListener("drop", (e) => {
+  if (!dnd) return;
+  const col = e.target.closest(".col");
+  if (!col) return;
+  e.preventDefault();
+  const to = col.dataset.col;
+  let index;
+  if (isCustom(to)) {
+    const before = dropSpot(col.querySelector(".list"), e.clientY);
+    index = before ? players(to).findIndex((p) => p.id === before.dataset.pid) : players(to).length;
+  }
+  const { pid, from } = dnd;
+  dnd = null;
+  clearMarks();
+  if (from === to && !isCustom(to)) return render();
+  movePlayer(pid, to, index);
+  render();
+  document.querySelector(`.row[data-pid="${pid}"]`)?.scrollIntoView({ block: "nearest" });
+});
+$("cols").addEventListener("dragend", () => {
+  dnd = null;
+  clearMarks();
+  document.querySelectorAll(".lifted").forEach((el) => el.classList.remove("lifted"));
+});
+
+// ---------- sync with the game ----------
+// Reads the live member lists of the 4 in-game clans, links roster players to their game accounts (by tag,
+// or by exact name the first time), sets the green/red dots, updates Town Halls, and puts new members in the bucket.
+let report = null;
+$("syncBtn").addEventListener("click", async () => {
+  const saved = JSON.parse(savedJSON).clans;
+  if (CLANS.some((c) => (state.clans[c.id].tag || "") !== (saved[c.id].tag || ""))) {
+    message = { text: "Save your clan tag changes first, then Sync.", kind: "warn" };
+    return updateBar();
+  }
+  $("syncBtn").disabled = true;
+  message = { text: "Reading clans from the game…", kind: "" }; updateBar();
+  const r = await api("GET", "sync");
+  $("syncBtn").disabled = false;
+  if (r.status === 401) { try { sessionStorage.removeItem("cwl-admin"); } catch {} message = null; return showLogin("Password changed. Enter it again."); }
+  if (!r.ok) { message = { text: r.data.error || "Sync failed. Check your connection.", kind: "bad" }; return updateBar(); }
+  report = applySync(r.data.clans);
+  message = { text: "Synced. Review, then press Save.", kind: "" };
+  render();
+  showReport();
+});
+
+function applySync(game) {
+  const members = new Map(); // tag -> member + which of our clans it's in
+  const errors = [];
+  for (const c of CLANS) {
+    const g = game[c.id];
+    if (g?.ok) for (const m of g.members) members.set(m.tag, { ...m, clan: c.id });
+    else errors.push({ clan: c.name, error: g?.error || "Unknown error" });
+  }
+  const all = COLS.flatMap((c) => players(c.id).map((p) => ({ p, col: c.id })));
+  const byTag = new Map(all.filter((x) => x.p.tag).map((x) => [x.p.tag, x]));
+
+  // 1. first-time link by exact name, only when the name is unique on both sides
+  let linked = 0;
+  const rosterNames = new Map();
+  for (const x of all) if (!x.p.tag) rosterNames.set(norm(x.p.name), (rosterNames.get(norm(x.p.name)) || 0) + 1);
+  const gameNames = new Map();
+  for (const m of members.values()) if (!byTag.has(m.tag)) gameNames.set(norm(m.name), [...(gameNames.get(norm(m.name)) || []), m]);
+  for (const x of all) {
+    if (x.p.tag) continue;
+    const k = norm(x.p.name), cands = gameNames.get(k) || [];
+    if (cands.length === 1 && rosterNames.get(k) === 1) { x.p.tag = cands[0].tag; byTag.set(x.p.tag, x); linked++; }
+  }
+
+  // 2. Town Hall upgrades
+  const thUp = [];
+  for (const x of all) {
+    const m = x.p.tag && members.get(x.p.tag);
+    if (m?.th && m.th !== x.p.th) { thUp.push(`${x.p.name}: TH${x.p.th} → TH${m.th}`); x.p.th = m.th; }
+  }
+
+  // 3. dots: green if the player is in the in-game clan they're rostered for (skip clans that couldn't be read)
+  for (const c of CLANS) {
+    if (!game[c.id]?.ok) continue;
+    for (const p of players(c.id)) p.joined = !!(p.tag && members.get(p.tag)?.clan === c.id);
+  }
+
+  // 4. members we don't know yet go into the bucket
+  const added = [];
+  for (const m of members.values()) {
+    if (byTag.has(m.tag)) continue;
+    const p = { id: newId(), name: m.name.slice(0, 30), th: m.th || 19, league: "", tag: m.tag };
+    state.bucket.push(p);
+    added.push({ pid: p.id, name: m.name, th: m.th, xp: m.xp, tag: m.tag, clan: CLANS.find((c) => c.id === m.clan).name, linkedTo: null });
+  }
+
+  // roster players not found in any of the 4 clans (left, renamed, or name used twice)
+  const notFound = all.filter((x) => !(x.p.tag && members.has(x.p.tag))).map((x) => x.p.id);
+  return { members, errors, linked, thUp, added, notFound };
+}
+
+const greenCount = () => CLANS.reduce((n, c) => n + players(c.id).filter((p) => p.joined).length, 0);
+const rosteredCount = () => CLANS.reduce((n, c) => n + players(c.id).length, 0);
+
+function showReport() {
+  const rp = report;
+  const nf = rp.notFound.map((pid) => findPlayer(pid)).filter(Boolean);
+  const candOptions = (th) => nf.slice().sort((a, b) => (Math.abs(a.p.th - th) - Math.abs(b.p.th - th)) || a.p.name.localeCompare(b.p.name))
+    .map(({ p, col }) => `<option value="${esc(p.id)}">${esc(p.name)} · TH${p.th} · ${esc(colOf(col).name)}</option>`).join("");
+  const green = greenCount(), total = rosteredCount();
+  let h = `<div class="rep">`;
+  if (rp.errors.length) h += `<h4>Couldn't read</h4>${rp.errors.map((e) => `<div class="bad">${esc(e.clan)}: ${esc(e.error)}</div>`).join("")}`;
+  h += `<h4>Roster</h4><div class="stats">
+      <div class="stat-box g"><b>${green}</b><span>in their clan</span></div>
+      <div class="stat-box r"><b>${total - green}</b><span>not joined yet</span></div>
+      <div class="stat-box"><b>${rp.linked}</b><span>newly linked</span></div></div>`;
+  if (rp.thUp.length) h += `<h4>Town Hall updated (${rp.thUp.length})</h4><ul>${rp.thUp.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  if (rp.added.length) {
+    h += `<h4>New in the clans, added to bucket (${rp.added.length})</h4>
+      <p class="hint" style="margin:0 0 8px">If one of these is a player you already have under another name, pick them to link instead. The duplicate is removed.</p>`;
+    h += rp.added.map((a) => `<div class="sr ${a.linkedTo ? "done" : ""}">
+        <div class="who">${esc(a.name)}<span class="hint">TH${a.th ?? "?"} · XP ${a.xp ?? "?"} · in ${esc(a.clan)} · ${esc(a.tag)}</span></div>
+        ${a.linkedTo ? `<div class="ok">✓ Linked to ${esc(a.linkedTo)}</div>`
+          : `<select data-link="${esc(a.pid)}"><option value="">New player: keep in bucket</option>${candOptions(a.th || 19)}</select>`}
+      </div>`).join("");
+  }
+  if (nf.length) {
+    // game accounts sitting in the bucket that a missing player could actually be (renamed, alt names…)
+    const claimable = state.bucket.filter((p) => p.tag && rp.members.has(p.tag));
+    const claimOptions = (self) => claimable.filter((c) => c.id !== self.id)
+      .sort((a, b) => (Math.abs(a.th - self.th) - Math.abs(b.th - self.th)) || a.name.localeCompare(b.name))
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.name)} · TH${c.th} · ${esc(c.tag)}</option>`).join("");
+    h += `<h4>Not in any of the 4 clans (${nf.length})</h4>
+      <p class="hint" style="margin:0 0 8px">They may have left or changed name. If one is in the game under another name, pick their account to link it.</p>`;
+    h += nf.map(({ p, col }) => {
+      const opts = claimOptions(p);
+      return `<div class="sr"><div class="who">${esc(p.name)}<span class="hint">TH${p.th} · ${esc(colOf(col).name)}</span></div>
+        ${opts ? `<select data-claim="${esc(p.id)}"><option value="">Not in the game clans</option>${opts}</select>` : ""}</div>`;
+    }).join("");
+  }
+  h += `<button class="btn" id="repDone" type="button">Done</button></div>`;
+  openSheet("Sync results", CLANS[0].color, h, null);
+  $("repDone").addEventListener("click", closeSheet);
+}
+
+// "this game account is actually <existing player>": move the link onto the existing player and drop the duplicate
+function mergeInto(dupPid, targetPid) {
+  const dup = findPlayer(dupPid), target = findPlayer(targetPid);
+  if (!dup || !target || !dup.p.tag) return null;
+  const m = report.members.get(dup.p.tag);
+  target.p.tag = dup.p.tag;
+  if (m?.th) target.p.th = m.th;
+  if (target.col !== "bucket") target.p.joined = m?.clan === target.col;
+  players(dup.col).splice(players(dup.col).indexOf(dup.p), 1);
+  report.notFound = report.notFound.filter((pid) => pid !== target.p.id);
+  const a = report.added.find((x) => x.pid === dupPid);
+  if (a) a.linkedTo = target.p.name;
+  return target.p;
+}
+$("sheetBody").addEventListener("change", (e) => {
+  const sel = e.target.closest("select[data-link], select[data-claim]");
+  if (!sel || !report || !sel.value) return;
+  if (sel.dataset.link) mergeInto(sel.dataset.link, sel.value);
+  else mergeInto(sel.value, sel.dataset.claim);
+  render();
+  const top = $("sheet").scrollTop;
+  showReport();
+  $("sheet").scrollTop = top;
+});
+
+// ---------- import ----------
+// Accepts one player per line: "19 | Name", "TH19 | Name", or "Name | 19" (| , or tab between)
+function parseImport(text) {
+  const ok = [], bad = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split(/\s*[|\t]\s*/);
+    let th, name;
+    const num = (s) => { const m = /^(?:th\s*)?(\d{1,2})$/i.exec(s.trim()); return m ? Number(m[1]) : null; };
+    if (parts.length >= 2 && num(parts[0]) != null) { th = num(parts[0]); name = parts.slice(1).join(" | "); }
+    else if (parts.length >= 2 && num(parts[parts.length - 1]) != null) { th = num(parts.pop()); name = parts.join(" | "); }
+    else {
+      const m = /^(?:th\s*)?(\d{1,2})\s*,\s*(.+)$/i.exec(line) || null;
+      if (m) { th = Number(m[1]); name = m[2]; }
+    }
+    name = (name || "").trim();
+    if (!name || name.length > 30 || !th || th < 1 || th > 20) bad.push(line);
+    else ok.push({ name, th });
+  }
+  return { ok, bad };
+}
+
+$("importBtn").addEventListener("click", () => {
+  openSheet("Import players", BUCKET.color, `<div class="imp">
+    <p>One player per line: Town Hall, then name. For example <b>19 | Hikoki</b>. Everyone goes into the bucket with no league.</p>
+    <textarea id="impText" spellcheck="false" placeholder="19 | Hikoki&#10;18 | haris"></textarea>
+    <label class="chk"><input type="checkbox" id="impFresh"><span><b>Start fresh</b>: delete every player in all four clans and the bucket first. CWL leagues and War Generals stay.</span></label>
+    <div class="err" id="impErr"></div>
+    <button class="btn" id="impGo" type="button">Add to bucket</button>
+  </div>`, null);
+  const go = $("impGo"), fresh = $("impFresh"), txt = $("impText");
+  const paint = () => {
+    const n = parseImport(txt.value).ok.length;
+    go.textContent = fresh.checked ? `Delete everyone and import ${n}` : `Add ${n} to bucket`;
+    go.classList.toggle("danger", fresh.checked);
+    go.disabled = !n;
+  };
+  txt.addEventListener("input", paint); fresh.addEventListener("change", paint); paint();
+  go.addEventListener("click", () => {
+    const { ok, bad } = parseImport(txt.value);
+    if (fresh.checked && !confirm(`Delete all ${countAll()} current players and import ${ok.length}? This can't be undone once you press Save.`)) return;
+    if (fresh.checked) { for (const c of COLS) players(c.id).length = 0; }
+    const existing = new Set(COLS.flatMap((c) => players(c.id).map((p) => norm(p.name))));
+    let added = 0; const skipped = [];
+    for (const p of ok) {
+      if (existing.has(norm(p.name))) { skipped.push(p.name); continue; }
+      existing.add(norm(p.name));
+      state.bucket.push({ id: newId(), name: p.name, th: p.th, league: "" });
+      added++;
+    }
+    const notes = [];
+    if (skipped.length) notes.push(`${skipped.length} already in the roster`);
+    if (bad.length) notes.push(`${bad.length} line${bad.length > 1 ? "s" : ""} couldn't be read`);
+    message = { text: `${added} added to the bucket${notes.length ? ` (${notes.join(", ")})` : ""}. Press Save to keep.`, kind: bad.length ? "warn" : "" };
+    if (bad.length) console.warn("Couldn't read:", bad);
+    current = "bucket"; filter = "";
+    closeSheet();
+    render();
+  });
+});
+const countAll = () => COLS.reduce((n, c) => n + players(c.id).length, 0);
+
+// ---------- bottom sheet ----------
+function openSheet(title, color, html, onPick) {
+  $("sheetTitle").textContent = title;
+  $("sheetBody").innerHTML = html;
+  $("sheet").style.setProperty("--c", color);
+  sheetPick = onPick;
+  $("sheet").classList.add("open"); $("sheetBg").classList.add("open");
+}
+function closeSheet() { $("sheet").classList.remove("open"); $("sheetBg").classList.remove("open"); sheetPick = null; }
+$("sheetBg").addEventListener("click", closeSheet);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+$("sheetBody").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-v]");
+  if (!b || !sheetPick) return;
+  sheetPick(b.dataset.v);
+  message = null;
+  closeSheet();
+  render();
+});
+
+// ---------- save ----------
+$("save").addEventListener("click", async () => {
+  const empty = COLS.find((c) => players(c.id).some((p) => !p.name.trim()));
+  if (empty) {
+    current = empty.id;
+    message = { text: "Some players have no name", kind: "bad" };
+    return render();
+  }
+  $("save").disabled = true;
+  message = { text: "Saving…", kind: "" }; updateBar();
+  const r = await api("PUT", "roster", { base: state.updated, clans: state.clans, bucket: state.bucket });
+  if (r.status === 401) { try { sessionStorage.removeItem("cwl-admin"); } catch {} message = null; return showLogin("Password changed. Enter it again."); }
+  if (!r.ok) { message = { text: r.data.error || "Couldn't save. Check your connection.", kind: "bad" }; return updateBar(); }
+  state = r.data;
+  prepare();
+  savedJSON = snapshot();
+  message = { text: "Saved and live", kind: "ok" };
+  render();
+  setTimeout(() => { if (message?.kind === "ok") { message = null; updateBar(); } }, 3000);
+});
+
+window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+if (password) {
+  api("POST", "login").then((r) => (r.ok ? openEditor() : (password = "", showLogin())));
+} else showLogin();
+</script>
+</body>
+</html>
